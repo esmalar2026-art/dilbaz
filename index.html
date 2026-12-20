@@ -20739,6 +20739,242 @@ P('ug','C1','Soyut kavramlar',[
 
 
 </script>
+<script>/* Ek denemeler: EXQS[sınav] = [{title, mins, passages, items}] — özgün, resmî soru tiplerine benzer */
+window.EXQS = window.EXQS || { ielts: [], yds: [], yokdil: [] };
+window.XM = function (exam, title, mins, passages, items) {
+  items.forEach(function (q) {
+    if (q.o.length < 4 || /True|Yes/.test(q.k || '')) return;
+    var right = q.o[q.a], o = q.o.slice();
+    for (var i = o.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = o[i]; o[i] = o[j]; o[j] = t; }
+    q.o = o; q.a = o.indexOf(right);
+  });
+  EXQS[exam].push({ title: title, mins: mins, passages: passages, items: items }); };
+const TFN = ['True', 'False', 'Not Given'];
+window.TF = (pid, q, a, e) => ({ pid, k: 'True / False / Not Given', q, o: TFN, a, e });
+window.YN = (pid, q, a, e) => ({ pid, k: 'Yes / No / Not Given', q, o: ['Yes', 'No', 'Not Given'], a, e });
+window.MC = (pid, q, o, a, e) => ({ pid, k: 'Multiple choice', q, o, a, e });
+window.SC = (pid, q, o, a, e) => ({ pid, k: 'Sentence completion', q, o, a, e });
+window.HD = (pid, q, o, a, e) => ({ pid, k: 'Matching headings', q, o, a, e });
+window.Q = (k, q, o, a, e, pid) => pid ? { pid, k, q, o, a, e } : { k, q, o, a, e };
+
+XM('ielts','IELTS Okuma Denemesi 2',30,{
+p1:'The Return of the Night Train. Overnight rail travel in Europe, once thought to be in terminal decline, is enjoying an unexpected revival. In the early 2000s, low-cost airlines and high-speed lines led several national operators to cancel their sleeper services. Since 2016, however, a number of companies have introduced new carriages with private cabins and showers. Passenger numbers on some routes have doubled. Supporters point out that a night train emits far less carbon dioxide per passenger than a short-haul flight and saves the cost of a hotel room. Critics, on the other hand, note that tickets can cost more than a budget flight and that delays are common on cross-border routes. Transport planners say that the revival will depend largely on government subsidies, as few night services make a profit on their own.',
+p2:'Learning a Language as an Adult. It is widely believed that children learn languages more easily than adults, but research suggests the picture is more complicated. Young children do tend to acquire a native-like accent, yet adults often progress faster in the early stages because they can use reading skills and understand grammar rules. A study of 200 learners found that those who studied for thirty minutes every day made better progress than those who studied for three hours once a week. Researchers also found that motivation was a stronger predictor of success than age. Learners who used the language to pursue personal goals, such as travelling or making friends, were more likely to continue. The study did not examine the effect of online learning apps.'
+},[
+TF('p1','Sleeper services were cancelled in the early 2000s partly because of competition from airlines.',0,'“low-cost airlines and high-speed lines led several national operators to cancel”: True.'),
+TF('p1','Every sleeper carriage in Europe now has a private shower.',2,'Yalnızca “a number of companies” yeni vagon tanıttı; tüm Avrupa için bilgi yok: Not Given.'),
+TF('p1','Night train tickets are always cheaper than budget flights.',1,'“tickets can cost more than a budget flight”: her zaman ucuz değil, False.'),
+TF('p1','Most night train services make a profit.',1,'“few night services make a profit on their own”: çoğu kâr etmiyor, False.'),
+TF('p1','Night trains are more popular with young travellers than with older ones.',2,'Yaş grupları hakkında bilgi yok: Not Given.'),
+MC('p1','Since 2016 some companies have',['reduced the number of carriages','improved their night train carriages','stopped cross-border routes','raised ticket prices by half'],1,'“introduced new carriages with private cabins and showers”.'),
+MC('p1','According to planners, the future of night trains depends mainly on',['passenger demand','weather conditions','government subsidies','airline prices'],2,'“depend largely on government subsidies”.'),
+SC('p1','A night train produces less ______ per passenger than a short-haul flight.',['noise','carbon dioxide','waste','heat'],1,'“emits far less carbon dioxide per passenger”.'),
+TF('p2','Adults can sometimes make faster early progress than children.',0,'“adults often progress faster in the early stages”: True.'),
+TF('p2','Children usually develop a native-like accent.',0,'“Young children do tend to acquire a native-like accent”: True.'),
+TF('p2','Studying for three hours once a week was the most effective method.',1,'Günde 30 dakika çalışanlar daha iyi ilerledi: False.'),
+TF('p2','Online apps were shown to be less useful than classroom lessons.',2,'“did not examine the effect of online learning apps”: Not Given.'),
+MC('p2','The researchers concluded that the strongest predictor of success was',['age','motivation','accent','study location'],1,'“motivation was a stronger predictor of success than age”.'),
+SC('p2','Learners were more likely to continue if they used the language for personal ______.',['reasons','goals','exams','jobs'],1,'“pursue personal goals”.'),
+Q('Vocabulary','The sleeper service was once thought to be in terminal decline. “Terminal” is closest in meaning to',['final','sudden','temporary','partial'],0,'terminal decline = geri dönüşü olmayan, nihai düşüş.'),
+Q('Grammar','If I ______ more time, I would take the night train.',['have','had','will have','would have'],1,'İkinci tip koşul: if + past simple, would + V1.'),
+Q('Word form','The ______ of night trains has surprised many experts. (revive)',['revival','revive','reviving','revived'],0,'Artikelden sonra isim: revival.'),
+Q('Linking words','Tickets are expensive; ______, many passengers say the comfort is worth it.',['however','therefore','moreover','because'],0,'Zıtlık: however.'),
+Q('Writing Task 1','A bar chart shows that sales rose from 20 to 45 units between 2015 and 2020. Which sentence describes this best?',['Sales more than doubled over the period.','Sales fell sharply over the period.','Sales remained stable over the period.','Sales were halved over the period.'],0,'20 → 45 iki katından fazla: more than doubled.'),
+Q('Sentence completion','Not only ______ the journey cheaper, but it was also more comfortable.',['was','is it','was it','it was'],2,'Not only + devrik cümle: was it.')
+]);
+XM('ielts','IELTS Okuma Denemesi 3',30,{
+p1:'The Science of Sleep and Teenagers. Many teenagers find it hard to wake up early, and scientists now believe this is largely biological rather than a sign of laziness. During adolescence the body clock shifts, so that the hormone melatonin is released about two hours later than in children or adults. As a result, a teenager may not feel sleepy before eleven at night. Several schools in the United States have therefore moved their start time from 7.30 to 8.30 a.m. Reports from these schools show improved attendance and fewer car accidents involving students, although exam results rose only slightly. Some parents have objected to the change because it disrupts after-school sports and part-time work. Experts recommend that teenagers sleep between eight and ten hours a night, but surveys suggest that fewer than a third achieve this.',
+p2:'The Origins of the Bicycle. The earliest ancestor of the bicycle was the “running machine”, built in Germany in 1817 by Karl von Drais. It had two wheels but no pedals; riders pushed themselves along with their feet. Pedals were added to the front wheel in the 1860s, producing the “boneshaker”, so called because of its uncomfortable ride on rough streets. The high-wheeler, with its enormous front wheel, appeared in the 1870s and was fast but dangerous. The modern “safety bicycle”, with a chain driving the rear wheel, was introduced in the 1880s and quickly became popular, especially among women, who gained a new sense of independence. Historians disagree about whether the invention of the bicycle directly influenced the later development of the motor car.'
+},[
+TF('p1','Teenagers’ body clocks are different from those of children.',0,'“the body clock shifts” during adolescence: True.'),
+TF('p1','Melatonin is released earlier in teenagers than in adults.',1,'“released about two hours later”: False.'),
+TF('p1','Exam results improved dramatically when school start times were changed.',1,'“exam results rose only slightly”: dramatik değil, False.'),
+TF('p1','Most parents supported the later start time.',2,'Yalnızca “some parents have objected” deniyor; çoğunluğun görüşü verilmiyor: Not Given.'),
+MC('p1','What is the writer’s main point in the first paragraph?',['Teenagers need more discipline.','Late waking in teenagers has a biological cause.','Melatonin should be given as a medicine.','Schools should start earlier.'],1,'“largely biological rather than a sign of laziness”.'),
+SC('p1','Schools that started later reported fewer car ______ involving students.',['injuries','accidents','fines','delays'],1,'“fewer car accidents involving students”.'),
+MC('p1','Some parents objected because the later start',['reduced sleep','cost more money','affected afternoon activities','was too early'],2,'“disrupts after-school sports and part-time work”.'),
+YN('p1','Fewer than a third of teenagers get enough sleep, according to surveys.',0,'“fewer than a third achieve this”: Yes.'),
+TF('p2','The first running machine had no pedals.',0,'“two wheels but no pedals”: True.'),
+TF('p2','The boneshaker was named after its comfortable ride.',1,'“uncomfortable ride”: False.'),
+TF('p2','The high-wheeler was the safest early bicycle.',1,'“fast but dangerous”: False.'),
+TF('p2','The safety bicycle was invented in Britain.',2,'Ülke belirtilmiyor: Not Given.'),
+MC('p2','The safety bicycle was important because it',['had a huge front wheel','was driven by a chain','was built in Germany','had no pedals'],1,'“a chain driving the rear wheel”.'),
+SC('p2','The bicycle gave many women a new sense of ______.',['fashion','independence','speed','wealth'],1,'“a new sense of independence”.'),
+Q('Vocabulary','Teenagers’ attendance improved. “Attendance” is closest in meaning to',['presence at school','behaviour','punishment','tiredness'],0,'attendance = devam, okula gelme.'),
+Q('Grammar','By the time the bell rang, the students ______ the exam.',['finish','had finished','have finished','were finishing'],1,'Geçmişte başka bir eylemden önce: past perfect.'),
+Q('Word form','The ______ of the new design surprised the engineers. (simple)',['simplicity','simplify','simply','simpler'],0,'Artikelden sonra isim: simplicity.'),
+Q('Linking words','The ride was uncomfortable; ______, it was cheaper than a horse.',['nevertheless','for instance','as a result','similarly'],0,'Zıtlık: nevertheless.'),
+Q('Writing Task 1','A line graph shows a steady fall in rainfall from 90 mm to 40 mm. Which verb phrase fits?',['Rainfall declined steadily.','Rainfall peaked suddenly.','Rainfall fluctuated wildly.','Rainfall remained constant.'],0,'steady fall = declined steadily.')
+]);
+XM('ielts','IELTS Okuma Denemesi 4',30,{
+p1:'Coral Reefs under Pressure. Coral reefs cover less than one per cent of the ocean floor but support about a quarter of all marine species. In recent decades, rising sea temperatures have caused “bleaching”, in which corals expel the algae that give them colour and food. A bleached coral is not dead, but it is weak and may starve if the water does not cool quickly. Other threats include pollution from farmland, which encourages the growth of harmful algae, and destructive fishing methods. Scientists in Australia are experimenting with heat-tolerant corals that could be grown in laboratories and planted on damaged reefs. Although early results are promising, the researchers stress that no technique can replace efforts to reduce global greenhouse gas emissions.',
+p2:'The Rise of Remote Libraries. Public libraries in many countries have changed greatly in the last twenty years. Borrowing printed books has declined, but visits have often increased because people use libraries for free internet, quiet study space and community events. Some rural areas now rely on mobile libraries, vans that visit villages once a fortnight. In one northern region, a van even delivers books by request to elderly residents who cannot travel. Librarians say that their role has shifted from guarding collections to helping people find reliable information. A national survey found that younger users were more likely to attend events, while older users preferred borrowing. However, funding cuts have forced hundreds of branches to reduce their opening hours.'
+},[
+TF('p1','Coral reefs cover about a quarter of the ocean floor.',1,'Okyanus tabanının %1’inden azını kaplar; türlerin dörtte birini barındırır: False.'),
+TF('p1','Bleached corals are always dead.',1,'“not dead, but weak”: False.'),
+TF('p1','Farm pollution can encourage harmful algae.',0,'“encourages the growth of harmful algae”: True.'),
+TF('p1','Heat-tolerant corals have already saved the Great Barrier Reef.',2,'Yalnızca deneyler ve “early results”: Not Given.'),
+MC('p1','Corals bleach when they',['absorb more algae','lose their algae','move to cooler water','grow too quickly'],1,'“expel the algae that give them colour and food”.'),
+SC('p1','A bleached coral may ______ if the water does not cool quickly.',['starve','spread','rise','freeze'],0,'“may starve”.'),
+MC('p1','The researchers stress that',['laboratory corals are unnecessary','emissions must still be reduced','fishing should increase','pollution is harmless'],1,'“no technique can replace efforts to reduce … emissions”.'),
+YN('p1','The writer believes that planting laboratory corals will solve the problem completely.',1,'Yazar “no technique can replace” diyor: No.'),
+TF('p2','Library visits have fallen as book borrowing has declined.',1,'“visits have often increased”: False.'),
+TF('p2','Mobile libraries visit some villages every two weeks.',0,'fortnight = iki hafta: True.'),
+TF('p2','Librarians now focus on helping users find reliable information.',0,'“helping people find reliable information”: True.'),
+TF('p2','Most libraries now charge for internet use.',1,'“free internet”: False.'),
+TF('p2','Funding cuts have led to the closure of hundreds of branches.',2,'Kapanma değil, açık kalma saatlerinin azaltılması söyleniyor: kapanma bilgisi verilmiyor: Not Given.'),
+MC('p2','According to the survey, younger users',['preferred borrowing','were more likely to attend events','visited less often','used mobile libraries most'],1,'“younger users were more likely to attend events”.'),
+Q('Vocabulary','Funding cuts have forced libraries to reduce hours. “Reduce” is closest to',['cut down','put off','take over','look into'],0,'reduce = cut down, azaltmak.'),
+Q('Grammar','The reef, ______ is in Australia, is very large.',['who','which','where','what'],1,'Cisim için non-defining relative: which.'),
+Q('Word form','Scientists are ______ about the future of the reef. (optimism)',['optimistic','optimist','optimistically','optimize'],0,'be + sıfat: optimistic.'),
+Q('Linking words','Borrowing has fallen; ______, visits have increased.',['in contrast','in addition','for example','as a result'],0,'Zıtlık: in contrast.'),
+Q('Writing Task 1','A pie chart shows that 52% of visitors came by car. Which phrase is correct?',['A slight majority came by car.','A small minority came by car.','Nobody came by car.','Exactly a quarter came by car.'],0,'%52 = hafif çoğunluk.')
+]);
+
+XM('yds',  'YDS Denemesi 2',40,{
+p1:'Urban green spaces do far more than make a city look attractive. Studies show that residents who live near parks report lower stress levels and (1) ____ more exercise. Trees also reduce air pollution and (2) ____ the temperature in summer, which is particularly important as heatwaves become (3) ____ frequent. City planners are therefore being (4) ____ to protect existing parks and create new ones, even where land is expensive.'
+},[
+Q('Kelime','The committee decided to ---- the meeting until all members could attend.',['postpone','achieve','attract','predict','imply'],0,'postpone = ertelemek.'),
+Q('Kelime','Heavy rain ---- the football match, so it was played on Sunday instead.',['accelerated','delayed','encouraged','inspired','compared'],1,'delay = geciktirmek, ertelemek.'),
+Q('Kelime','Her ---- to the project was recognised when she received an award.',['contribution','suspicion','departure','tendency','replacement'],0,'contribution = katkı.'),
+Q('Kelime','The new law is intended to ---- the rights of workers.',['neglect','protect','delay','resemble','estimate'],1,'protect the rights = hakları korumak.'),
+Q('Kelime','It is ---- that prices will rise next year, according to economists.',['unlikely','probable','impossible','reluctant','merely'],1,'probable = muhtemel; economists “according to” tahmin.'),
+Q('Dilbilgisi','Neither of the candidates ---- the necessary experience.',['have','has','are','were','having'],1,'Neither of + çoğul isim → tekil fiil: has.'),
+Q('Dilbilgisi','The report, ---- was published last week, has been widely criticised.',['who','which','what','whose','whom'],1,'Cisim için sıfat cümleciği: which.'),
+Q('Dilbilgisi','If the government ---- taxes, many families would benefit.',['reduces','reduced','will reduce','has reduced','reducing'],1,'Tip 2: if + past, would + V1.'),
+Q('Dilbilgisi','She suggested that he ---- a doctor immediately.',['sees','saw','see','will see','seeing'],2,'suggest that + özne + V1 (subjunctive): see.'),
+Q('Cloze (1)','Boşluk (1) için en uygun seçenek hangisidir?',['take','do','get','make','have'],0,'take exercise = egzersiz yapmak.','p1'),
+Q('Cloze (2)','Boşluk (2) için en uygun seçenek hangisidir?',['lower','raise','create','ignore','hide'],0,'lower the temperature = sıcaklığı düşürmek.','p1'),
+Q('Cloze (3)','Boşluk (3) için en uygun seçenek hangisidir?',['less','more','fewer','most','least'],1,'become more frequent = daha sık hâle gelmek.','p1'),
+Q('Cloze (4)','Boşluk (4) için en uygun seçenek hangisidir?',['urged','prevented','forbidden','refused','ignored'],0,'are being urged to = …maya teşvik ediliyor.','p1'),
+Q('Çeviri (İng→Tr)','Despite the heavy traffic, we arrived on time.',['Yoğun trafiğe rağmen zamanında vardık.','Yoğun trafik olduğu için geç kaldık.','Trafik yoğun olmasa zamanında varırdık.','Trafiği görünce yolumuzu değiştirdik.','Zamanında vardığımız için trafik yoğundu.'],0,'despite = -e rağmen.'),
+Q('Çeviri (İng→Tr)','Not only did he apologise, but he also offered to pay for the damage.',['Özür dilemedi, ama zararı ödemeyi teklif etti.','Yalnızca özür diledi, zararı ödemedi.','Hem özür diledi hem de zararı ödemeyi önerdi.','Zararı ödediği için özür diledi.','Özür dilemeyi reddetti ve ödemedi.'],2,'Not only … but also = yalnızca değil, aynı zamanda.'),
+Q('Çeviri (Tr→İng)','Bu kitap, okuduğum en ilginç kitaplardan biri.',['This book is one of the most interesting books I have read.','This book is the interesting I read.','This is more interesting book than I read.','This book is most interesting of reading.','This book was interesting to be read.'],0,'one of the most + çoğul isim.'),
+Q('Çeviri (Tr→İng)','Toplantı, yeterli katılımcı olmadığı için iptal edildi.',['The meeting was cancelled because there were not enough participants.','The meeting cancelled the participants enough.','The meeting was cancelling as participants were few.','There was a meeting cancel for participants.','The meeting has cancelled since participants not enough.'],0,'edilgen + because there were not enough.'),
+Q('Anlamca en yakın','Many people find it difficult to give up smoking.',['quit','start','permit','prefer','replace'],0,'give up = quit, bırakmak.'),
+Q('Anlamca en yakın','The manager turned down the proposal.',['accepted','rejected','postponed','copied','studied'],1,'turn down = reject, reddetmek.'),
+Q('Paragraf tamamlama','Renewable energy is growing quickly. ---- Even so, fossil fuels still supply most of the world’s power.',['Solar panels have become much cheaper.','The weather was cold yesterday.','He is a good teacher.','Some trains are late.','Rice is grown in Asia.'],0,'Konu: yenilenebilir enerjinin büyümesi → güneş panelleri.')
+]);
+XM('yds','YDS Denemesi 3',40,{
+p1:'The history of tea is long and (1) ____. According to legend, a Chinese emperor discovered it by accident when leaves fell into his boiling water. Tea was later carried to Europe by Portuguese and Dutch traders, and it (2) ____ became fashionable among the wealthy. As demand grew, plantations were established in India, (3) ____ the climate was suitable for large-scale cultivation. Today tea is the most widely consumed drink in the world after water, (4) ____ it is enjoyed in many different forms.'
+},[
+Q('Kelime','The company aims to ---- its profits by expanding into new markets.',['increase','neglect','forbid','resist','conceal'],0,'increase profits = kârı artırmak.'),
+Q('Kelime','The two brothers look so ---- that people often confuse them.',['similar','distant','reluctant','dangerous','reliable'],0,'similar = benzer.'),
+Q('Kelime','Environmental groups have ---- the plan because it may harm wildlife.',['welcomed','opposed','approved','ignored','supported'],1,'oppose = karşı çıkmak (harm wildlife nedeni).'),
+Q('Kelime','The scientist’s findings were ---- by several independent experiments.',['confirmed','denied','hidden','delayed','imagined'],0,'confirm = doğrulamak.'),
+Q('Kelime','Heavy snow made the roads ---- , so many flights were cancelled.',['impassable','valuable','optional','flexible','suitable'],0,'impassable = geçilemez.'),
+Q('Dilbilgisi','He ---- in London for ten years when he moved to Paris.',['has lived','had been living','lives','was lived','is living'],1,'Geçmişte başka bir olaydan önce süren eylem: past perfect continuous.'),
+Q('Dilbilgisi','The house ---- by a famous architect in 1920.',['designed','was designed','is designed','has designed','designs'],1,'Edilgen, geçmiş zaman: was designed.'),
+Q('Dilbilgisi','You ---- have told me earlier; I could have helped you.',['should','must','can','would','may'],0,'should have + V3 = yapmalıydın.'),
+Q('Dilbilgisi','The faster you drive, ---- fuel you use.',['more','the more','most','the most','much'],1,'The + comparative, the + comparative.'),
+Q('Cloze (1)','Boşluk (1) için en uygun seçenek hangisidir?',['fascinating','boring','simple','short','empty'],0,'long and fascinating = uzun ve büyüleyici.','p1'),
+Q('Cloze (2)','Boşluk (2) için en uygun seçenek hangisidir?',['soon','never','hardly','rarely','barely'],0,'soon became fashionable = kısa sürede moda oldu.','p1'),
+Q('Cloze (3)','Boşluk (3) için en uygun seçenek hangisidir?',['where','which','what','who','whom'],0,'yer zarfı: India, where the climate …','p1'),
+Q('Cloze (4)','Boşluk (4) için en uygun seçenek hangisidir?',['and','but','because','unless','if'],0,'ve çeşitli biçimlerde tüketilir: and.','p1'),
+Q('Çeviri (İng→Tr)','The more you practise, the better you become.',['Ne kadar çok çalışırsan o kadar iyi olursun.','Çalışmazsan iyi olamazsın.','İyi olduğun için çok çalışırsın.','Çok çalışsan da iyi olmazsın.','Daha iyi olunca daha az çalışırsın.'],0,'the more …, the better = ne kadar …, o kadar ….'),
+Q('Çeviri (İng→Tr)','She would rather stay at home than go to the party.',['Partiye gitmektense evde kalmayı tercih eder.','Evde kalmak zorunda olduğu için partiye gitmedi.','Partiye gitmeyi evde kalmaya tercih eder.','Evde kalsa partiye giderdi.','Parti evde olduğu için kaldı.'],0,'would rather A than B = B yerine A’yı tercih etmek.'),
+Q('Çeviri (Tr→İng)','Hava kötü olmasaydı, pikniğe gidecektik.',['If the weather had not been bad, we would have gone on a picnic.','If the weather is not bad, we went to a picnic.','If weather was not bad, we will go picnic.','Unless the weather were bad, we go to the picnic.','The weather was not bad so we would go.'],0,'Tip 3: if + past perfect, would have + V3.'),
+Q('Çeviri (Tr→İng)','Bu sorunu çözmek için daha fazla zamana ihtiyacımız var.',['We need more time to solve this problem.','We need to more time solving this problem.','We are needing more time for solve this problem.','More time needs us to solve this problem.','We need time more to be solved this problem.'],0,'need + isim + to + V1.'),
+Q('Anlamca en yakın','The two companies have decided to merge.',['combine','separate','compete','move','close'],0,'merge = birleşmek.'),
+Q('Anlamca en yakın','Prices rose sharply last month.',['dramatically','slightly','slowly','rarely','finally'],0,'sharply = keskin biçimde, dramatically.'),
+Q('Paragraf tamamlama','Many cities are introducing congestion charges. ---- As a result, traffic has fallen in the centre.',['Drivers must pay to enter the busiest areas.','Tea is grown in several countries.','The museum opens at ten.','Children need enough sleep.','Mountains are often snowy.'],0,'Trafiğin azalması → sürücülerden ücret alınması.')
+]);
+XM('yds','YDS Denemesi 4',40,{
+p1:'Sleep experts have long warned that using mobile phones before bedtime can (1) ____ sleep quality. The blue light from screens suppresses the hormone melatonin, which helps the body to (2) ____ the right time to sleep. In a recent experiment, volunteers who stopped using screens an hour before bed fell asleep (3) ____ faster than those who did not. Researchers (4) ____ that people should keep phones out of the bedroom.'
+},[
+Q('Kelime','The new policy is ---- to benefit small businesses most.',['likely','reluctant','used','tired','ready'],0,'be likely to = olması muhtemel.'),
+Q('Kelime','Scientists are trying to ---- a cure for the disease.',['develop','forbid','escape','prevent','refuse'],0,'develop a cure = tedavi geliştirmek.'),
+Q('Kelime','The speaker made a very ---- point that everyone agreed with.',['valid','empty','rare','bitter','blind'],0,'valid point = geçerli, haklı nokta.'),
+Q('Kelime','Several witnesses ---- seeing the man near the shop.',['reported','replaced','repeated','related','rested'],0,'report seeing = gördüklerini bildirmek.'),
+Q('Kelime','Students are expected to ---- with the school rules.',['comply','compete','complain','compare','complete'],0,'comply with = uymak.'),
+Q('Dilbilgisi','He is looking forward to ---- his friends this weekend.',['see','seeing','seen','be seeing','have seen'],1,'look forward to + V-ing.'),
+Q('Dilbilgisi','I wish I ---- more careful when I signed the contract.',['am','was','had been','would be','have been'],2,'Geçmiş pişmanlık: wish + past perfect.'),
+Q('Dilbilgisi','The film was so boring ---- many people left early.',['that','which','what','as','than'],0,'so … that = o kadar … ki.'),
+Q('Dilbilgisi','Hardly ---- the building when the alarm went off.',['he had entered','had he entered','he entered','did he enter','has he entered'],1,'Hardly + had + özne + V3 … when.'),
+Q('Cloze (1)','Boşluk (1) için en uygun seçenek hangisidir?',['damage','improve','increase','repair','support'],0,'damage sleep quality = uyku kalitesine zarar vermek.','p1'),
+Q('Cloze (2)','Boşluk (2) için en uygun seçenek hangisidir?',['recognise','break','forget','lose','borrow'],0,'vücudun doğru zamanı fark etmesi: recognise.','p1'),
+Q('Cloze (3)','Boşluk (3) için en uygun seçenek hangisidir?',['considerably','hardly','scarcely','rarely','barely'],0,'considerably faster = hatırı sayılır ölçüde daha hızlı.','p1'),
+Q('Cloze (4)','Boşluk (4) için en uygun seçenek hangisidir?',['recommend','deny','avoid','resist','imagine'],0,'recommend that people should … = öneriyor.','p1'),
+Q('Çeviri (İng→Tr)','The project would not have succeeded without your help.',['Yardımın olmasaydı proje başarılı olmazdı.','Yardımın sayesinde proje başarısız oldu.','Proje yardımsız başarılı oldu.','Projeyi sen yardım etmeden bitirdin.','Yardım etmeseydin proje devam ederdi.'],0,'would not have + V3 without = … olmasaydı …mazdı.'),
+Q('Çeviri (İng→Tr)','Little did she know that the offer was a trick.',['Teklifin bir hile olduğunu hiç bilmiyordu.','Teklifi küçük bir oyun sandı.','Teklifin hile olduğunu hemen anladı.','Az şey biliyordu ama teklifi kabul etti.','Hile olduğu için teklifi reddetti.'],0,'Little did she know = hiç bilmiyordu.'),
+Q('Çeviri (Tr→İng)','Yeni yasa, çocukların internette korunmasını amaçlıyor.',['The new law aims to protect children online.','The new law protects of children to internet.','New law is aiming children protected internet.','The law’s protect aims children on internet.','Children aim the new law to protect.'],0,'aim to + V1.'),
+Q('Çeviri (Tr→İng)','Ne kadar denersen dene, onu ikna edemezsin.',['However hard you try, you cannot persuade him.','How you try hard, you can persuade him.','Whatever you try hard, you cannot persuade.','Hard you try, you will not persuade him.','Even try, no persuade him.'],0,'However + sıfat/zarf + özne + fiil.'),
+Q('Anlamca en yakın','The two sides finally reached an agreement.',['deal','quarrel','mistake','delay','rumour'],0,'agreement = deal, anlaşma.'),
+Q('Anlamca en yakın','He was reluctant to speak in public.',['unwilling','eager','able','allowed','ready'],0,'reluctant = isteksiz, unwilling.'),
+Q('Paragraf tamamlama','Honeybees are essential for agriculture. ---- Without them, many fruits and vegetables would be much harder to grow.',['They pollinate a large share of the crops we eat.','Elephants live in groups.','Most people prefer coffee.','The library is closed on Sundays.','Football is popular in Europe.'],0,'Arılar → tozlaştırma (ürünler).')
+]);
+
+XM('yokdil','YÖKDİL Denemesi 2',35,{
+p1:'Microplastics, tiny fragments less than five millimetres long, have been found in oceans, rivers, soil and even in drinking water. They originate either from the breakdown of larger plastic items or from products such as cosmetics and synthetic clothing, which release fibres every time they are washed. Because these particles are so small, they are easily swallowed by marine animals, and some studies suggest that they may then move up the food chain to humans. Although the long-term health effects remain unclear, researchers argue that precaution is justified. Several countries have already banned microbeads in cosmetics, yet critics point out that such measures address only a small proportion of the total pollution.',
+p2:'The concept of “nudging” in economics refers to small changes in the way choices are presented that influence people’s behaviour without restricting their freedom. For instance, placing healthy food at eye level in a canteen may increase its consumption, whereas making organ donation the default option has raised donor rates in several countries. Proponents regard nudges as a cheap and respectful alternative to regulation. Nevertheless, some philosophers object that nudges can be manipulative, particularly when people are unaware of them. The debate, therefore, concerns not only whether nudges work, but also whether they are ethically acceptable.'
+},[
+Q('Ana düşünce','Which of the following best expresses the main idea of the first passage?',['Microplastics are widespread, and their effects and control are still uncertain.','Synthetic clothing should be banned worldwide.','Marine animals are immune to plastic pollution.','Drinking water is the only source of microplastics.','Cosmetics are the main cause of ocean pollution.'],0,'Metin yaygınlık, belirsiz etki ve sınırlı önlemlerden söz eder.','p1'),
+Q('Gönderme','In “they may then move up the food chain”, “they” refers to ----.',['marine animals','humans','researchers','particles','countries'],3,'Yutulan şey parçacıklardır (particles).','p1'),
+Q('Çıkarım','It can be inferred from the passage that ----.',['banning microbeads alone will not solve the problem','microplastics are harmless to humans','washing clothes prevents pollution','plastic is not found in soil','all countries ban cosmetics'],0,'“address only a small proportion of the total pollution”.','p1'),
+Q('Bağlamda anlam','The word “justified” is closest in meaning to ----.',['reasonable','impossible','harmful','unknown','delayed'],0,'precaution is justified = önlem haklı/makul.','p1'),
+Q('Ana düşünce','The second passage is mainly about ----.',['the nature of nudges and the debate over their ethics','how to cook healthy food','laws on organ donation only','the failure of regulation','the history of economics'],0,'Nudge tanımı, örnekler ve etik tartışma.','p2'),
+Q('Gönderme','The examples of the canteen and organ donation are given to illustrate ----.',['how nudges work in practice','why regulation is cheap','how food is sold','why donors are rare','how philosophers think'],0,'İki örnek de nudge uygulamalarını gösterir.','p2'),
+Q('Çıkarım','According to the passage, critics of nudges are most concerned about ----.',['the possible manipulation of people','their high cost','their ineffectiveness in canteens','too much regulation','donor rates'],0,'“can be manipulative”.','p2'),
+Q('Bağlamda anlam','“Proponents” in the passage are people who ----.',['support nudges','oppose all regulation','study philosophy only','dislike canteens','avoid choices'],0,'proponent = savunucu.','p2'),
+Q('Kelime','The new treatment proved to be ---- in reducing symptoms.',['effective','absent','tidy','sensitive','blunt'],0,'effective = etkili.'),
+Q('Kelime','The study ---- that sleep deprivation affects memory.',['demonstrates','abandons','regrets','refuses','conceals'],0,'demonstrate = göstermek, kanıtlamak.'),
+Q('Dilbilgisi','The results, ---- were unexpected, led to further research.',['which','what','who','whom','whose'],0,'Non-defining relative clause: which.'),
+Q('Dilbilgisi','Had the data been reliable, the conclusion ---- different.',['would be','would have been','is','will be','was'],1,'Devrik tip 3 koşul: Had + V3, would have been.'),
+Q('Dilbilgisi','---- the evidence is limited, the hypothesis remains plausible.',['Although','Because','Unless','Whereas not','Since not'],0,'Zıtlık bağlacı: although.'),
+Q('Çeviri (İng→Tr)','Climate change has accelerated the loss of biodiversity worldwide.',['İklim değişikliği, dünya çapında biyolojik çeşitlilik kaybını hızlandırdı.','Biyolojik çeşitlilik iklimi değiştirdi.','İklim değişikliği çeşitliliği artırdı.','Dünyada kayıp hızlandığı için iklim değişti.','Biyolojik çeşitlilik hızla kaybolmayı durdurdu.'],0,'accelerate = hızlandırmak; biodiversity = biyolojik çeşitlilik.'),
+Q('Çeviri (İng→Tr)','Little is known about the long-term effects of the drug.',['İlacın uzun vadeli etkileri hakkında çok az şey biliniyor.','İlacın etkileri çok iyi biliniyor.','İlaç uzun süre etki etmez.','Etkileri bilindiği için ilaç kullanıldı.','İlacın uzun etkileri keşfedilmedi diye durdu.'],0,'Little is known = çok az şey biliniyor.'),
+Q('Çeviri (Tr→İng)','Bu bulgular, daha önce yapılan çalışmalarla çelişmektedir.',['These findings contradict earlier studies.','These findings are contradicted of earlier study.','This finding contradict the earlier studies.','These findings are contradicting to earlier studies made.','These findings earlier studies contradict.'],0,'contradict + nesne.'),
+Q('Çeviri (Tr→İng)','Araştırmacılar, örneklemin yeterince büyük olmadığını belirtti.',['The researchers stated that the sample was not large enough.','The researchers stated the sample not enough large.','Researchers said sample are not large enough.','The researcher stating that sample not enough big.','The researchers say the sample were no enough.'],0,'not + sıfat + enough.'),
+Q('Paragraf tamamlama','Renewable energy has become cheaper in recent years. ---- As a result, many countries are expanding their solar capacity.',['Installation costs have fallen significantly.','Cats are popular pets.','Mount Everest is very high.','Some words are difficult to spell.','He was born in 1990.'],0,'Maliyet düşüşü → kapasite artışı.')
+]);
+XM('yokdil','YÖKDİL Denemesi 3',35,{
+p1:'Antimicrobial resistance occurs when microorganisms evolve so that drugs no longer kill them. Overuse of antibiotics in humans and livestock is a major driver of this process. A recent report estimated that drug-resistant infections cause over a million deaths each year, and the number could rise sharply by 2050 unless action is taken. Proposed solutions include stricter rules on prescription, better hygiene in hospitals, and incentives for companies to develop new drugs. However, because new antibiotics are expensive to develop and are taken for only a short time, pharmaceutical companies have little commercial reason to invest.',
+p2:'Archaeologists have long debated why the ancient city of Mohenjo-daro, in present-day Pakistan, was abandoned around 1900 BCE. Early theories suggested a violent invasion, but excavations have revealed no evidence of widespread destruction. More recent studies point to climate change: shifts in monsoon patterns may have reduced river flows and made agriculture unreliable. Some researchers believe that the population gradually migrated eastwards to more fertile areas. Since the Indus script has not yet been deciphered, written records cannot settle the question, and scholars continue to disagree.'
+},[
+Q('Ana düşünce','The main point of the first passage is that ----.',['drug resistance is a growing threat that is hard to address economically','antibiotics should be used more often','hospitals are the only cause of resistance','new drugs are cheap to develop','livestock are unaffected by antibiotics'],0,'Tehdit + ekonomik caydırıcılık.','p1'),
+Q('Gönderme','In “the number could rise”, “the number” refers to ----.',['deaths from drug-resistant infections','antibiotics produced','hospitals','companies','years'],0,'Önceki cümlede sayılan ölümler.','p1'),
+Q('Çıkarım','It can be inferred from the passage that ----.',['market forces alone may not produce new antibiotics','companies earn huge profits from antibiotics','resistance can be ignored','antibiotics are taken for years','prescription rules are already strict'],0,'“little commercial reason to invest”.','p1'),
+Q('Bağlamda anlam','“Incentives” in the passage are closest to ----.',['rewards that encourage action','penalties','warnings','requirements','delays'],0,'incentive = teşvik.','p1'),
+Q('Ana düşünce','The second passage mainly discusses ----.',['theories about why Mohenjo-daro was abandoned','the Indus script’s meaning','the founding of Pakistan','violent invasions in history','agriculture in modern times'],0,'Terk edilme nedenleri üzerine teoriler.','p2'),
+Q('Gönderme','In “made agriculture unreliable”, “made” has as its subject ----.',['shifts in monsoon patterns','excavations','the invasion','written records','scholars'],0,'may have reduced … and made …: özne shifts in monsoon patterns.','p2'),
+Q('Çıkarım','The passage suggests that the invasion theory ----.',['lacks archaeological support','has been proved','is based on written records','explains the script','is widely accepted today'],0,'“no evidence of widespread destruction”.','p2'),
+Q('Bağlamda anlam','The word “deciphered” is closest in meaning to ----.',['decoded','destroyed','copied','hidden','sold'],0,'decipher = çözmek (yazı).','p2'),
+Q('Kelime','The government has introduced ---- measures to reduce unemployment.',['effective','distant','empty','rival','frail'],0,'effective measures = etkili önlemler.'),
+Q('Kelime','The findings are ---- with those of earlier research.',['consistent','opposite','tired','generous','silent'],0,'consistent with = ile tutarlı.'),
+Q('Dilbilgisi','The patients ---- the new drug were monitored closely.',['given','giving','gave','to give','have given'],0,'Reduced relative clause: who were given → given.'),
+Q('Dilbilgisi','Not until the 1950s ---- the technique become widely used.',['did','has','was','had','does'],0,'Not until + devrik: did the technique become.'),
+Q('Dilbilgisi','The more data researchers collect, ---- accurate their predictions become.',['the more','more','most','the most','much'],0,'The more …, the more ….'),
+Q('Çeviri (İng→Tr)','The theory was rejected on the grounds that it lacked empirical support.',['Teori, deneysel desteğinin olmaması gerekçesiyle reddedildi.','Teori deneysel destek bulduğu için kabul edildi.','Teori reddedilince destek kaybetti.','Teori zemin kaybetmediği için reddedildi.','Destek olmasa teori kabul edilirdi.'],0,'on the grounds that = gerekçesiyle.'),
+Q('Çeviri (İng→Tr)','Few studies have examined the relationship between diet and memory.',['Beslenme ile hafıza arasındaki ilişkiyi inceleyen az sayıda çalışma var.','Birçok çalışma beslenme ve hafızayı inceledi.','Beslenme hafızayı etkilemediği için çalışma yoktur.','Çalışmalar hafıza ve beslenmeyi ayırdı.','Az çalışma yapıldığı için hafıza bozuldu.'],0,'Few studies = az sayıda çalışma.'),
+Q('Çeviri (Tr→İng)','Bu sonuçların başka ülkelerde de geçerli olup olmadığı henüz bilinmiyor.',['It is not yet known whether these results are valid in other countries.','These results are not yet known if valid other countries.','Whether valid these results other countries is not known yet.','It does not know yet if these result valid in other country.','Yet it is not known that results are other countries.'],0,'whether + özne + fiil.'),
+Q('Çeviri (Tr→İng)','Fiyatlar, enflasyon nedeniyle sürekli artıyor.',['Prices are rising continuously because of inflation.','Prices rise continuous due inflation.','Inflation continuously is raised prices.','Prices were risen by the inflation continue.','The inflation prices rising continuously are.'],0,'because of + isim; rise geçişsiz.'),
+Q('Paragraf tamamlama','The population of many cities is ageing rapidly. ---- Consequently, health services will need to adapt.',['The proportion of elderly residents is increasing.','Penguins live in cold areas.','Bread is baked in ovens.','The film begins at eight.','Some rivers are very long.'],0,'Yaşlanan nüfus → yaşlı oranı.')
+]);
+XM('yokdil','YÖKDİL Denemesi 4',35,{
+p1:'Bilingual children often show advantages in tasks that require attention and the ability to switch between rules. Researchers believe that constantly managing two languages trains the brain’s executive control system. Some studies also suggest that bilingualism may delay the onset of dementia by several years. However, not all research supports these claims; a few large studies have found no significant cognitive advantage. Such mixed results may be due to differences in how bilingualism is defined and measured. Nevertheless, there is general agreement that learning a second language has social and cultural benefits.',
+p2:'Urbanisation has transformed the way people live. In 1950, fewer than a third of the world’s population lived in cities; today, more than half do. Cities offer better access to education, healthcare and employment, which is why many rural residents migrate to them. At the same time, rapid growth places pressure on housing, transport and water supplies, and informal settlements often lack basic services. Urban planners argue that the challenge is not to stop migration but to manage it through investment in infrastructure and affordable housing.'
+},[
+Q('Ana düşünce','The first passage is mainly about ----.',['possible cognitive effects of bilingualism and the debate over them','the difficulty of learning grammar','the history of language teaching','dementia treatment in hospitals','the dangers of switching languages'],0,'Olası bilişsel faydalar ve çelişkili bulgular.','p1'),
+Q('Gönderme','In “such mixed results”, “such” refers to ----.',['the findings that both support and fail to support bilingual advantages','the benefits of social life','the children’s age','dementia rates only','large cities'],0,'Önceki cümleler: bazı çalışmalar destekliyor, bazıları desteklemiyor.','p1'),
+Q('Çıkarım','It can be inferred that ----.',['definitions of bilingualism may affect research results','bilingualism always delays dementia','executive control is unrelated to language','second languages have no social value','all studies agree'],0,'“differences in how bilingualism is defined and measured”.','p1'),
+Q('Bağlamda anlam','“Onset” in the passage is closest in meaning to ----.',['beginning','end','cure','cause only','report'],0,'onset = başlangıç.','p1'),
+Q('Ana düşünce','The main idea of the second passage is that ----.',['urban growth brings both opportunities and pressures that need planning','people should leave cities','migration cannot be explained','housing is always affordable in cities','rural life has disappeared'],0,'Fırsatlar + baskılar + planlama.','p2'),
+Q('Gönderme','In “which is why many rural residents migrate to them”, “them” refers to ----.',['cities','services','jobs','planners','settlements'],0,'migrate to cities.','p2'),
+Q('Çıkarım','According to urban planners, ----.',['migration should be managed rather than prevented','migration should be stopped','housing is unnecessary','water supply is unlimited','villages are growing quickly'],0,'“not to stop migration but to manage it”.','p2'),
+Q('Bağlamda anlam','“Informal settlements” are ----.',['unplanned housing areas','official government buildings','luxury hotels','farms','schools'],0,'informal settlements = plansız yerleşimler.','p2'),
+Q('Kelime','The two theories are ---- different; they cannot both be true.',['fundamentally','slightly','rarely','narrowly','barely'],0,'fundamentally different = temelde farklı.'),
+Q('Kelime','Experts ---- that the economy will recover next year.',['anticipate','abandon','despise','erase','imitate'],0,'anticipate = öngörmek.'),
+Q('Dilbilgisi','The phenomenon, ---- causes are still unclear, is being studied.',['whose','which','who','that','what'],0,'Aidiyet: whose causes.'),
+Q('Dilbilgisi','She is said ---- three languages fluently.',['to speak','speaking','to speaking','speak','spoken'],0,'be said to + V1.'),
+Q('Dilbilgisi','---- the heavy rain, the match went ahead.',['In spite of','Because of','Due to','As a result of','Owing to'],0,'Zıtlık: in spite of.'),
+Q('Çeviri (İng→Tr)','The company is reported to have lost millions last year.',['Şirketin geçen yıl milyonlarca kaybettiği bildiriliyor.','Şirket milyonlarca kazandı.','Geçen yıl rapor milyonlar kaybetti.','Şirket rapor yazarken milyonlar kaybetti.','Milyonlar şirkete rapor edildi.'],0,'be reported to have + V3 = …dığı bildiriliyor.'),
+Q('Çeviri (İng→Tr)','Only after the results were published did the doubts disappear.',['Şüpheler ancak sonuçlar yayımlandıktan sonra ortadan kalktı.','Sonuçlar şüpheler yüzünden yayımlanmadı.','Şüpheler yayımlanınca arttı.','Sonuçlar yayımlandığı için şüphe duyulmadı.','Yayın yapılmadan şüpheler kayboldu.'],0,'Only after … did = ancak … sonra.'),
+Q('Çeviri (Tr→İng)','Bu yöntemin avantajı, hem ucuz hem de hızlı olmasıdır.',['The advantage of this method is that it is both cheap and fast.','The advantage this method is cheap and also fast.','This method advantage is that cheap and fast it.','Advantage of method is both cheap, fast being.','The method advantage cheap is fast.'],0,'both … and …; that cümleciği.'),
+Q('Çeviri (Tr→İng)','Sonuçlar beklenenden çok daha iyiydi.',['The results were much better than expected.','The results were much more better than expect.','Results better were than expecting much.','The results were so better that expected.','The result are very better than expected.'],0,'much better than expected.'),
+Q('Paragraf tamamlama','Regular exercise improves physical health. ---- It also reduces stress and improves mood.',['In addition, it has mental benefits.','The bus leaves at noon.','Gold is a precious metal.','He painted the room blue.','Tea is served hot.'],0,'Fiziksel fayda → ayrıca zihinsel faydalar.')
+]);
+
+</script>
 <script>/* Dilbaz uygulama mantığı: ana sayfa, sınavlar, tekrar, profil ve 4 adımlı ders akışı */
 (function () {
 'use strict';
@@ -21424,9 +21660,12 @@ function genItems(id, n) {
 }
 function startMock(id, mode) {
   const base = EXQ[id]; mode = mode || 'fixed';
+  const xm = /^x(\d+)$/.test(mode) ? (EXQS[id] || [])[+mode.slice(1)] : null;
   if (!base && mode === 'fixed') return;
+  if (/^x\d+$/.test(mode) && !xm) return;
   let b;
-  if (mode === 'fixed') b = base;
+  if (xm) b = xm;
+  else if (mode === 'fixed') b = base;
   else if (mode === 'full' && base) b = { mins: base.mins + 15, passages: base.passages, items: base.items.concat(genItems(id, 30)) };
   else { const n = mode === 'g40' ? 40 : 20; b = { mins: n === 40 ? 30 : 15, passages: {}, items: genItems(id, n) }; }
   clearTimer();
@@ -21461,7 +21700,7 @@ function extasksHTML() {
   const x = examOf(V.x), l = x.lang, tk = (window.TASKS || {})[V.x] || [], b = EXQ[V.x];
   const ic = { speak: 'Konuşma', write: 'Yazma', trans: 'Çeviri' };
   return `<main class="page"><button class="btn ghost" data-act="tab" data-v="exams" style="align-self:flex-start;padding:8px 14px">← Sınavlar</button><h1>${esc(x.name)} · görevler</h1>
-  ${[b ? ['fixed', 'Sınav tarzı deneme', 'Okuma parçaları ve resmî soru tipleri', b.items.length, b.mins] : null, ['g20', 'Kelime denemesi · 20 soru', 'Anlam, eş anlamlı, boşluk doldurma, cümle anlamı · her seferinde farklı', 20, 15], ['g40', 'Kelime denemesi · 40 soru', 'Tüm kelime paketlerinden karışık, uzun deneme', 40, 30], b ? ['full', 'Tam deneme', 'Sınav tarzı sorular + 30 karışık kelime sorusu', b.items.length + 30, b.mins + 15] : null].filter(Boolean).map(m => { const bk = (S.mock || {})[m[0] === 'fixed' ? V.x : V.x + ':' + m[0]]; return `<article class="card prc" style="--accent:${ACC[l]};--acct:${ACC[l]}"><div><h2>${m[1]}</h2><p class="note">${m[2]}</p><p class="note">${m[3]} soru · ${m[4]} dakika${bk != null ? ' · en iyi %' + bk : ''}</p></div><button class="btn" data-act="mock" data-x="${V.x}" data-m="${m[0]}">Başla</button></article>`; }).join('')}
+  ${[b ? ['fixed', 'Sınav tarzı deneme 1', 'Okuma parçaları ve resmî soru tipleri', b.items.length, b.mins] : null,].concat((window.EXQS && EXQS[V.x] || []).map((m, i) => ['x' + i, 'Sınav tarzı deneme ' + (i + 2), 'Yeni okuma parçaları, dilbilgisi, kelime ve çeviri soruları', m.items.length, m.mins])).concat([ ['g20', 'Kelime denemesi · 20 soru', 'Anlam, eş anlamlı, boşluk doldurma, cümle anlamı · her seferinde farklı', 20, 15], ['g40', 'Kelime denemesi · 40 soru', 'Tüm kelime paketlerinden karışık, uzun deneme', 40, 30], b ? ['full', 'Tam deneme', 'Sınav tarzı sorular + 30 karışık kelime sorusu', b.items.length + 30, b.mins + 15] : null]).filter(Boolean).map(m => { const bk = (S.mock || {})[m[0] === 'fixed' ? V.x : V.x + ':' + m[0]]; return `<article class="card prc" style="--accent:${ACC[l]};--acct:${ACC[l]}"><div><h2>${m[1]}</h2><p class="note">${m[2]}</p><p class="note">${m[3]} soru · ${m[4]} dakika${bk != null ? ' · en iyi %' + bk : ''}</p></div><button class="btn" data-act="mock" data-x="${V.x}" data-m="${m[0]}">Başla</button></article>`; }).join('')}
   ${tk.map((t, i) => `<article class="card prc" style="--accent:${ACC[l]};--acct:${ACC[l]}"><div><span class="tag">${ic[t.t]}</span><h2 style="margin-top:6px">${esc(t.title)}</h2><p class="note">${esc(t.tr)}</p></div><button class="btn" data-act="etask" data-n="${i}">Aç</button></article>`).join('')}</main>`;
 }
 function openETask(i) {
