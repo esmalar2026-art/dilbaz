@@ -22776,6 +22776,6 @@ try { if (canSpeak) speechSynthesis.getVoices(); } catch (e) {}
 render();
 })();
 </script>
-<script>try{if("serviceWorker"in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register("sw.js").catch(function(){})}catch(e){}</script>
+<script>(function(){try{if("serviceWorker"in navigator&&/^https?:/.test(location.protocol)){var hadController=!!navigator.serviceWorker.controller,refreshing=false;navigator.serviceWorker.addEventListener("controllerchange",function(){if(hadController&&!refreshing){refreshing=true;location.reload()}});navigator.serviceWorker.register("sw.js").catch(function(){})}}catch(e){}})();</script>
 </body>
 </html>
