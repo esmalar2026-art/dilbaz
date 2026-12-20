@@ -392,9 +392,28 @@ html[data-theme="dark"] .dom-body{--acct:color-mix(in srgb,var(--c) 45%,#fff)}
 .lsec{margin:22px 0 2px;font-size:19px;display:flex;align-items:baseline;gap:8px}
 .lsec small{font-size:12px;font-weight:700;color:var(--mut,#64748b)}
 .lsub{margin:0 0 10px;font-size:13px;color:var(--mut,#64748b)}
-.tabs nav{grid-template-columns:repeat(8,1fr)!important}
+.tabs nav{grid-template-columns:repeat(9,1fr)!important}
 .tab{font-size:9.5px!important;letter-spacing:-.02em}
 .tab svg{width:21px!important;height:21px!important}
+.prayer-hero{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px}
+.prayer-hero .next{display:flex;flex-direction:column;gap:2px}
+.prayer-hero .next strong{font:800 28px var(--fd);line-height:1}
+.prayer-hero .next span{color:var(--ink2);font-size:13px}
+.prayer-hero .remaining{text-align:right;color:var(--ink2);font-size:13px}
+.prayer-hero .remaining b{display:block;color:var(--ink);font:800 22px var(--fd)}
+.prayer-location{display:flex;flex-direction:column;gap:8px}
+.prayer-location .row{display:flex;gap:8px}
+.prayer-location input{min-width:0;flex:1;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:10px 12px;font:700 15px var(--fb)}
+.prayer-location .btn{flex:none;padding:10px 12px}
+.prayer-times{display:flex;flex-direction:column;gap:0;padding:4px 16px}
+.prayer-time{display:flex;align-items:center;justify-content:space-between;padding:11px 2px;border-bottom:1px solid var(--line)}
+.prayer-time:last-child{border-bottom:0}
+.prayer-time b{font:800 17px var(--fd)}
+.prayer-time span{color:var(--ink2)}
+.prayer-time.current{margin:0 -10px;padding-left:12px;padding-right:12px;border-radius:12px;background:color-mix(in srgb,var(--accent) 10%,var(--card))}
+.prayer-time.current b{color:var(--accent)}
+.prayer-meta{text-align:center;color:var(--ink2);font-size:13px}
+.tabs nav{grid-template-columns:repeat(8,1fr)!important}
 </style>
 </head>
 <body>
@@ -21001,6 +21020,7 @@ const STEPS = [
 const ACC = { en: '#3b5bdb', zh: '#d0302f', es: '#d9480f', ar: '#0b7a5b', ug: '#7a3db8' };
 const ICON = {
   book: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/></svg>',
+  prayer: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20h14M7 20c0-5 2-8 5-10 3 2 5 5 5 10"/><path d="M12 10V4"/><path d="M9 6h6"/><circle cx="12" cy="3" r="1" fill="currentColor" stroke="none"/></svg>',
   sound: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>',
   x: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>',
   flame: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c1 3.5 5 5.5 5 10.5a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5.3 1.5 1 2.3 2 2.7C11 8 10.5 5 12 2z"/></svg>',
@@ -21100,7 +21120,7 @@ ALL.forEach(u => {
 
 /* ---------- kayıt ---------- */
 const KEY = 'dilbaz.v1';
-const defState = () => ({ lang: 'en', xp: 0, streak: 0, last: '', done: {}, srs: {}, lt: {}, mock: {}, ui: { theme: 'auto', bg: 'dots' } });
+const defState = () => ({ lang: 'en', xp: 0, streak: 0, last: '', done: {}, srs: {}, lt: {}, mock: {}, ui: { theme: 'auto', bg: 'dots' }, prayer: { mode: 'city', city: 'Istanbul', coords: null } });
 function load() { try { const j = JSON.parse(localStorage.getItem(KEY)); if (j) return Object.assign(defState(), j); } catch (e) {} return defState(); }
 let S = load();
 function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
@@ -21175,7 +21195,7 @@ function render() {
   app.className = V.name === 'lesson' ? 'in-lesson' : '';
   if (V.name === 'lesson') { app.innerHTML = lessonHTML(); return; }
   if (V.name === 'task' || V.name === 'mock' || V.name === 'etask' || V.name === 'game') { app.className = 'in-lesson'; app.innerHTML = { task: taskHTML, mock: mockHTML, etask: etaskHTML, game: gameHTML }[V.name](); return; }
-  const body = { home: homeHTML, practice: practiceHTML, games: gamesHTML, topics: topicsHTML, hadith: hadithHTML, lives: livesHTML, exams: examsHTML, extasks: extasksHTML, review: reviewHTML, me: meHTML }[V.name]();
+  const body = { home: homeHTML, prayer: prayerHTML, practice: practiceHTML, games: gamesHTML, topics: topicsHTML, hadith: hadithHTML, lives: livesHTML, exams: examsHTML, extasks: extasksHTML, review: reviewHTML, me: meHTML }[V.name]();
   app.innerHTML = topHTML() + body + tabsHTML();
 }
 const go = (name) => { clearTimer(); V = { name: name }; L = null; render(); window.scrollTo(0, 0); };
@@ -21188,7 +21208,7 @@ function topHTML() {
 function tabsHTML() {
   const due = dueList(S.lang).length;
   const t = (id, label, icon, badge) => `<button class="tab" data-act="tab" data-v="${id}" ${(V.name === id || (id === 'practice' && V.name === 'games')) ? 'aria-current="page"' : ''}>${icon}${badge ? `<span class="badge">${badge}</span>` : ''}${label}</button>`;
-  return `<div class="tabs"><nav aria-label="Ana menü">${t('home', 'Öğren', ICON.home)}${t('practice', 'Pratik', ICON.mic)}${t('topics', 'Alanlar', ICON.grid)}${t('hadith', 'Hadis', ICON.book)}${t('lives', 'Hayatlar', ICON.people)}${t('exams', 'Sınav', ICON.target)}${t('review', 'Tekrar', ICON.cycle, due)}${t('me', 'Profil', ICON.user)}</nav></div>`;
+  return `<div class="tabs"><nav aria-label="Ana menü">${t('home', 'Öğren', ICON.home)}${t('prayer', 'Namaz', ICON.prayer)}${t('practice', 'Pratik', ICON.mic)}${t('topics', 'Alanlar', ICON.grid)}${t('hadith', 'Hadis', ICON.book)}${t('lives', 'Hayatlar', ICON.people)}${t('exams', 'Sınav', ICON.target)}${t('review', 'Tekrar', ICON.cycle, due)}${t('me', 'Profil', ICON.user)}</nav></div>`;
 }
 function langsHTML() {
   return `<div class="langs" role="group" aria-label="Öğrenilecek dil">${Object.keys(LANGS).map(k => {
@@ -21276,6 +21296,95 @@ function reviewHTML() {
   <section class="card due-card"><div class="big">${due.length}</div><div><b>${LANGS[S.lang].name}</b> kelime tekrar bekliyor</div>
   ${due.length ? '<button class="btn" data-act="startreview">Tekrara başla</button>' : '<p class="note">Şu an bekleyen kelime yok. Yeni bir ders bitirince ya da hikayede bilmediğin kelimeye dokununca burada görünür.</p>'}</section>
   ${mine.length ? `<h2>Kelimelerim (${Object.keys(S.srs).filter(k => k.indexOf(S.lang + '|') === 0 && IDX[k]).length})</h2><ul class="wlist">${mine.map(k => { const e = IDX[k].e; return `<li>${tspan(e.w, S.lang)}<span class="tr">${esc(e.tr)}</span>${pips(S.srs[k].b)}</li>`; }).join('')}</ul>` : ''}</main>`;
+}
+
+/* ---------- namaz vakitleri ---------- */
+const PRAYER_NAMES = [
+  ['Fajr', 'İmsak'], ['Sunrise', 'Güneş'], ['Dhuhr', 'Öğle'],
+  ['Asr', 'İkindi'], ['Maghrib', 'Akşam'], ['Isha', 'Yatsı']
+];
+function prayerSignature() {
+  S.prayer = S.prayer || defState().prayer;
+  return S.prayer.mode === 'coords' && S.prayer.coords
+    ? 'coords:' + S.prayer.coords.lat.toFixed(4) + ',' + S.prayer.coords.lng.toFixed(4)
+    : 'city:' + (S.prayer.city || 'Istanbul');
+}
+function prayerCacheKey() { return 'dilbaz.prayer.' + todayStr() + '.' + prayerSignature(); }
+function cleanPrayerTime(v) { return (v || '').replace(/\s*\([^)]*\)\s*$/, '').trim(); }
+async function loadPrayer(force) {
+  const sig = prayerSignature();
+  if (!force && V.prayerSig === sig && V.prayerDate === todayStr() && V.prayerData) return;
+  if (!force && V.prayerAttemptSig === sig && V.prayerAttemptDate === todayStr()) return;
+  V.prayerStatus = '';
+  V.prayerSig = sig;
+  V.prayerDate = todayStr();
+  V.prayerAttemptSig = sig;
+  V.prayerAttemptDate = todayStr();
+  let cached = null;
+  try { cached = JSON.parse(localStorage.getItem(prayerCacheKey())); } catch (e) {}
+  if (cached && !force) { V.prayerData = cached; return; }
+  V.prayerStatus = 'loading';
+  let url;
+  if (S.prayer.mode === 'coords' && S.prayer.coords) {
+    const ts = Math.floor(Date.now() / 1000);
+    url = 'https://api.aladhan.com/v1/timings/' + ts + '?latitude=' + encodeURIComponent(S.prayer.coords.lat) +
+      '&longitude=' + encodeURIComponent(S.prayer.coords.lng) + '&method=13&school=1';
+  } else {
+    const city = (S.prayer.city || 'Istanbul').trim();
+    url = 'https://api.aladhan.com/v1/timingsByAddress/' + dstr(new Date()).split('-').reverse().join('-') +
+      '?address=' + encodeURIComponent(city + ', Turkey') + '&method=13';
+  }
+  try {
+    const res = await fetch(url, { headers: { 'Accept': 'application/json' } });
+    if (!res.ok) throw new Error('API');
+    const json = await res.json();
+    if (!json.data || !json.data.timings) throw new Error('DATA');
+    V.prayerData = json.data;
+    V.prayerStatus = '';
+    try { localStorage.setItem(prayerCacheKey(), JSON.stringify(json.data)); } catch (e) {}
+  } catch (e) {
+    V.prayerStatus = 'error';
+  }
+  if (V.name === 'prayer') render();
+}
+function prayerNext(data) {
+  const now = new Date(), nowMinutes = now.getHours() * 60 + now.getMinutes();
+  const times = PRAYER_NAMES.map(([key, label]) => ({ key, label, time: cleanPrayerTime(data.timings[key]), minutes: 0 }));
+  times.forEach(x => { const p = x.time.match(/^(\d{1,2}):(\d{2})/); x.minutes = p ? (+p[1] * 60 + +p[2]) : 0; });
+  let next = times.find(x => x.minutes > nowMinutes);
+  let current = null;
+  for (const x of times) if (x.minutes <= nowMinutes) current = x;
+  if (!next) next = Object.assign({}, times[0], { tomorrow: true });
+  let remain = next.tomorrow ? (24 * 60 - nowMinutes + next.minutes) : next.minutes - nowMinutes;
+  const hh = Math.floor(remain / 60), mm = remain % 60;
+  const remaining = hh ? hh + 's ' + mm + 'dk' : mm + 'dk';
+  return { times, next, current, remaining };
+}
+function prayerHTML() {
+  S.prayer = S.prayer || defState().prayer;
+  if (!V.prayerTimer) {
+    V.prayerTimer = true;
+    window.PRAYER_TIMER = window.PRAYER_TIMER || setInterval(() => { if (V.name === 'prayer') render(); }, 60000);
+  }
+  loadPrayer(false);
+  const locationName = S.prayer.mode === 'coords' ? 'Konumunuz' : (S.prayer.city || 'Istanbul');
+  const data = V.prayerData;
+  let hero = '<div class="prayer-hero"><div class="next"><span>Vakitler yükleniyor</span><strong>--:--</strong></div></div>';
+  let times = '';
+  if (data) {
+    const pn = prayerNext(data);
+    hero = `<div class="card prayer-hero"><div class="next"><span>Şimdi sıradaki</span><strong>${esc(pn.next.label)}</strong><span>${esc(pn.next.time)}${pn.next.tomorrow ? ' · yarın' : ''}</span></div><div class="remaining">Kalan<b>${esc(pn.remaining)}</b></div></div>`;
+    times = `<section class="card prayer-times">${pn.times.map(x => `<div class="prayer-time ${pn.current === x ? 'current' : ''}"><span>${esc(x.label)}</span><b>${esc(x.time)}</b></div>`).join('')}</section>`;
+  } else if (V.prayerStatus === 'error') {
+    hero = '<div class="card prayer-hero"><div class="next"><span>Vakitler alınamadı</span><strong>Çevrimdışı</strong><span>Bağlantıyı kontrol edip yenile.</span></div></div>';
+  }
+  const cities = ['Istanbul','Ankara','Izmir','Bursa','Antalya','Adana','Konya','Gaziantep','Samsun','Trabzon','Kayseri','Mersin','Diyarbakir','Erzurum','Van'];
+  return `<main class="page"><h1>Namaz vakitleri</h1>
+  <p class="lead">${esc(locationName)} · ${new Intl.DateTimeFormat('tr-TR', { day: 'numeric', month: 'long', weekday: 'long' }).format(new Date())}</p>
+  ${hero}
+  <section class="card prayer-location"><span class="lab">Konum</span><div class="row"><input id="pcity" list="turkey-cities" value="${esc(S.prayer.mode === 'coords' ? '' : S.prayer.city)}" placeholder="Şehir adı" autocomplete="address-level2" aria-label="Şehir adı"><datalist id="turkey-cities">${cities.map(c => `<option value="${c}"></option>`).join('')}</datalist><button class="btn" data-act="prayer-city">Uygula</button></div><button class="btn ghost" data-act="prayer-location">📍 Bulunduğum yeri kullan</button></section>
+  ${times}
+  <p class="prayer-meta">Hesaplama yöntemi: Diyanet İşleri Başkanlığı (13)</p></main>`;
 }
 
 /* ---------- profil ---------- */
@@ -22079,6 +22188,28 @@ document.addEventListener('keydown', ev => { if (ev.key === 'Escape') closeSheet
 function act(a, el) {
   switch (a) {
     case 'tab': closeSheet(); V = { name: el.dataset.v }; L = null; render(); window.scrollTo(0, 0); break;
+    case 'prayer-city': {
+      const input = $('#pcity');
+      const city = input ? input.value.trim() : '';
+      if (!city) break;
+      S.prayer = { mode: 'city', city: city, coords: null };
+      V.prayerSig = ''; V.prayerDate = ''; V.prayerData = null;
+      save(); loadPrayer(true); render(); break;
+    }
+    case 'prayer-location': {
+      if (!navigator.geolocation) break;
+      V.prayerStatus = 'loading';
+      render();
+      navigator.geolocation.getCurrentPosition(pos => {
+        S.prayer = { mode: 'coords', city: '', coords: { lat: pos.coords.latitude, lng: pos.coords.longitude } };
+        V.prayerSig = ''; V.prayerDate = ''; V.prayerData = null;
+        save(); loadPrayer(true);
+      }, () => {
+        V.prayerStatus = 'error';
+        render();
+      }, { enableHighAccuracy: false, timeout: 10000, maximumAge: 3600000 });
+      break;
+    }
     case 'lang': S.lang = el.dataset.l; save(); render(); break;
     case 'open': closeSheet(); openUnit(el.dataset.u); break;
     case 'close': closeSheet(); { const ex = L && L.u && L.u.id.indexOf('x-') === 0; const rv = L && L.kind === 'review', lt = L && L.kind === 'ltest'; go(rv ? 'review' : lt ? (L.dom ? 'topics' : 'practice') : (L && L.u && L.u.dom) ? 'topics' : ex ? 'exams' : (L && L.u && L.u.id.indexOf('h-') === 0) ? 'hadith' : (L && L.u && L.u.id.indexOf('l-') === 0) ? 'lives' : 'home'); } break;
