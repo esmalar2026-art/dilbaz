@@ -470,6 +470,19 @@ html[data-theme="dark"] .mushaf-marker{color:#ead9af}
 .quran-meal p{margin:5px 0 9px;color:var(--ink);font-size:15px;line-height:1.55}
 .quran-meal .btn{padding:7px 10px}
 .quran-status{text-align:center;color:var(--ink2);padding:18px}
+.quran-hifz{display:flex;flex-direction:column;gap:12px}
+.quran-controls{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.quran-controls label{display:flex;flex-direction:column;gap:5px;color:var(--ink2);font-size:13px;font-weight:800}
+.quran-controls select,.quran-controls input{width:100%;min-width:0;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);padding:10px;font:700 15px var(--fb)}
+.quran-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.quran-meter{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.quran-progress{height:9px;overflow:hidden;border-radius:99px;background:var(--line)}
+.quran-progress i{display:block;height:100%;background:var(--accent);transition:width .2s}
+.quran-ayahs{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+.quran-ayah{display:flex;align-items:flex-start;gap:10px;padding:14px;border:1px solid var(--line);border-radius:16px;background:var(--card)}
+.quran-ayah p{flex:1;text-align:right;font:600 28px/2 var(--ar);direction:rtl}
+.quran-ayah .q-num{flex:none;min-width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--accent) 12%,var(--card));color:var(--accent);font:800 12px var(--fb)}
+.quran-hidden{color:var(--ink2);letter-spacing:5px}
 .tabs nav{grid-template-columns:repeat(10,1fr)!important}
 .tab{font-size:9px}
 </style>
@@ -21179,7 +21192,7 @@ ALL.forEach(u => {
 
 /* ---------- kayıt ---------- */
 const KEY = 'dilbaz.v1';
-const defState = () => ({ lang: 'en', xp: 0, streak: 0, last: '', done: {}, srs: {}, lt: {}, mock: {}, ui: { theme: 'auto', bg: 'dots' }, prayer: { mode: 'city', city: 'Istanbul', coords: null } });
+const defState = () => ({ lang: 'en', xp: 0, streak: 0, last: '', done: {}, srs: {}, lt: {}, mock: {}, quranPrefs: { surah: 1, start: 1, end: 7, target: 10, hidden: true }, quranProgress: {}, ui: { theme: 'auto', bg: 'dots' }, prayer: { mode: 'city', city: 'Istanbul', coords: null } });
 function load() { try { const j = JSON.parse(localStorage.getItem(KEY)); if (j) return Object.assign(defState(), j); } catch (e) {} return defState(); }
 let S = load();
 function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
@@ -21542,6 +21555,7 @@ function filteredSurahs() {
   return all.filter(s => (s.englishName + ' ' + s.name + ' ' + s.englishNameTranslation + ' ' + s.number).toLowerCase().includes(q));
 }
 function quranHTML() {
+  if (V.quranHifz) return quranHifzHTML();
   if (V.quranPage) return quranPageHTML(V.quranPage);
   if (V.quranSurah) return `<main class="page"><p class="quran-status">${V.quranStatus === 'error' ? 'Sure sayfası yüklenemedi. İnternet bağlantısını kontrol edin.' : 'Mushaf sayfası açılıyor...'}</p></main>`;
   loadSurahs(false);
@@ -21562,6 +21576,65 @@ function quranSurahForAyah(ayah) {
     first = last + 1;
   }
   return null;
+}
+function saveQuranPrefs() {
+  S.quranPrefs = { surah: V.quranSurah, start: V.quranStart, end: V.quranEnd, target: V.quranTarget, hidden: V.quranHidden };
+  save();
+}
+function openQuranHifz(number, start) {
+  const surah = (V.quranSurahs || []).find(s => s.number === number);
+  if (!surah) return;
+  const saved = S.quranPrefs || {}, useSaved = saved.surah === number;
+  V.quranHifz = true;
+  V.quranHifzReturnPage = V.quranPage;
+  V.quranSurah = number;
+  V.quranStart = Math.max(1, Math.min(surah.numberOfAyahs, +(useSaved ? saved.start : start) || 1));
+  V.quranEnd = Math.max(V.quranStart, Math.min(surah.numberOfAyahs, +(useSaved ? saved.end : V.quranStart + 6) || V.quranStart));
+  V.quranTarget = Math.max(1, Math.min(100, +saved.target || 10));
+  V.quranHidden = useSaved ? saved.hidden !== false : true;
+  saveQuranPrefs();
+  loadSurah(number);
+  render();
+  window.scrollTo(0, 0);
+}
+function quranHifzHTML() {
+  const surah = (V.quranSurahs || []).find(s => s.number === V.quranSurah);
+  if (!V.quranData) {
+    const error = V.quranStatus === 'error';
+    return `<main class="page"><div class="quran-head"><button class="ibtn" data-act="qhifzback" aria-label="Mushafa dön">${ICON.x}</button><h1>Ezber tekrarı</h1></div><p class="quran-status">${error ? 'Sure yüklenemedi. İnternet bağlantısını kontrol edin.' : 'Sure yükleniyor…'}</p>${error ? '<button class="btn" data-act="qhifzretry">Yeniden dene</button>' : ''}</main>`;
+  }
+  const arabic = V.quranData.find(x => x.edition && x.edition.identifier === 'quran-uthmani') || V.quranData[0];
+  const ayahs = arabic.ayahs || [], count = ayahs.length;
+  V.quranStart = Math.max(1, Math.min(count, +V.quranStart || 1));
+  V.quranEnd = Math.max(V.quranStart, Math.min(count, +V.quranEnd || V.quranStart));
+  V.quranTarget = Math.max(1, Math.min(100, +V.quranTarget || 10));
+  const key = `${V.quranSurah}:${V.quranStart}-${V.quranEnd}`;
+  const reps = (S.quranProgress || {})[key] || 0;
+  const verses = ayahs.slice(V.quranStart - 1, V.quranEnd).map(a =>
+    `<article class="quran-ayah"><span class="q-num">${a.numberInSurah}</span><p>${V.quranHidden
+      ? '<span class="quran-hidden" aria-label="Ayet metni gizli">••••••</span>'
+      : esc(a.text)}</p></article>`).join('');
+  const options = (V.quranSurahs || []).map(s =>
+    `<option value="${s.number}" ${s.number === V.quranSurah ? 'selected' : ''}>${s.number}. ${esc(s.name)} · ${esc(s.englishName)}</option>`).join('');
+  return `<main class="page"><div class="quran-head"><button class="ibtn" data-act="qhifzback" aria-label="Mushafa dön">${ICON.x}</button><h1>Ezber tekrarı</h1></div>
+  <p class="lead">${esc(surah ? surah.name : '')} suresinde aralığı seç, metni gizleyip ezberinden oku.</p>
+  <section class="card quran-hifz">
+    <div class="quran-controls">
+      <label>Sure<select data-act="qhifzsurah">${options}</select></label>
+      <label>Tekrar hedefi<input data-act="qhifztarget" type="number" min="1" max="100" value="${V.quranTarget}"></label>
+      <label>Başlangıç ayeti<input id="qhifz-start" data-act="qhifzrange" type="number" min="1" max="${count}" value="${V.quranStart}"></label>
+      <label>Bitiş ayeti<input id="qhifz-end" data-act="qhifzrange" type="number" min="1" max="${count}" value="${V.quranEnd}"></label>
+    </div>
+    <div class="quran-actions">
+      <button class="btn ghost" data-act="qhifzhide">${V.quranHidden ? 'Ayetleri göster' : 'Ayetleri gizle'}</button>
+      <button class="btn" data-act="qhifzrep">Tekrarı tamamla (+1)</button>
+    </div>
+    <div class="quran-meter"><b>${reps} / ${V.quranTarget} tekrar</b><span class="muted">${V.quranStart}–${V.quranEnd}. ayetler</span></div>
+    <div class="quran-progress" role="progressbar" aria-label="Tekrar hedefi" aria-valuenow="${Math.min(reps, V.quranTarget)}" aria-valuemin="0" aria-valuemax="${V.quranTarget}"><i style="width:${Math.min(100, reps / V.quranTarget * 100)}%"></i></div>
+    <button class="btn ghost" data-act="qhifzreset">Bu aralığın sayacını sıfırla</button>
+  </section>
+  <div class="quran-ayahs" aria-label="${esc(surah ? surah.name : '')} suresi ${V.quranStart} ile ${V.quranEnd} arası ayetler">${verses}</div>
+  <p class="note">Tekrar sayısı bu cihazda saklanır. Daha önce açtığın sureler internet bağlantısı olmadan da kullanılabilir.</p></main>`;
 }
 function quranPageHTML(pageNo) {
   if (!V.quranPageData) {
@@ -21587,9 +21660,10 @@ function quranPageHTML(pageNo) {
   }).join(' ');
   const currentSurah = selected ? quranSurahForAyah(selected) : quranSurahForAyah(ayahs[0]);
   const surahTitle = currentSurah ? currentSurah.englishName : 'Kur’an-ı Kerim';
+  const hifzStart = selected ? selected.numberInSurah : 1;
   const from = ayahs.length ? ayahs[0].number : 0, to = ayahs.length ? ayahs[ayahs.length - 1].number : 0;
   const progress = `Cüz ${ayahs[0] ? ayahs[0].juz || '—' : '—'} · Sayfa ${pageNo}/604`;
-  return `<main class="page"><div class="quran-head"><button class="ibtn" data-act="qback" aria-label="Sure listesine dön">${ICON.x}</button><h1>${esc(surahTitle)}</h1></div>
+  return `<main class="page"><div class="quran-head"><button class="ibtn" data-act="qback" aria-label="Sure listesine dön">${ICON.x}</button><h1>${esc(surahTitle)}</h1><button class="btn ghost" data-act="qhifz" data-n="${currentSurah ? currentSurah.number : 1}" data-start="${hifzStart}">Ezber tekrarı</button></div>
   <p class="quran-meta">Ayetlere dokunarak meali açın</p>
   <section class="mushaf"><header class="mushaf-top"><span>${esc(progress)}</span><span>${from}–${to}</span></header>
   <div class="mushaf-text">${verses}</div><footer class="mushaf-top" style="border-top:1px solid #bba879;border-bottom:0;padding:8px 2px 0;margin-top:12px"><span>Medine Mushafı</span><span>${pageNo}</span></footer></section>
@@ -22393,7 +22467,25 @@ document.addEventListener('input', ev => {
   else if (id === 'wtxt' && L && L.b) L.b.txt = ev.target.value;
   else if ((id === 'dtxt' || id === 'etxt') && V) { V.txt = ev.target.value; const c = $('#wcn'); if (c) c.textContent = countW(V.txt, V.lang || (V.x && examOf(V.x).lang)); }
 });
-document.addEventListener('change', ev => { if (ev.target.dataset && ev.target.dataset.act === 'tchk') extraAct('tchk', ev.target); });
+document.addEventListener('change', ev => {
+  const action = ev.target.dataset && ev.target.dataset.act;
+  if (action === 'tchk') extraAct('tchk', ev.target);
+  else if (action === 'qhifzsurah') {
+    const number = +ev.target.value, surah = (V.quranSurahs || []).find(s => s.number === number);
+    if (!surah) return;
+    V.quranSurah = number; V.quranStart = 1; V.quranEnd = Math.min(7, surah.numberOfAyahs); V.quranData = null;
+    saveQuranPrefs(); loadSurah(number); render();
+  } else if (action === 'qhifzrange' && V.quranData) {
+    const arabic = V.quranData.find(x => x.edition && x.edition.identifier === 'quran-uthmani') || V.quranData[0];
+    const count = (arabic.ayahs || []).length;
+    V.quranStart = Math.max(1, Math.min(count, +$('#qhifz-start').value || 1));
+    V.quranEnd = Math.max(V.quranStart, Math.min(count, +$('#qhifz-end').value || V.quranStart));
+    saveQuranPrefs(); render();
+  } else if (action === 'qhifztarget') {
+    V.quranTarget = Math.max(1, Math.min(100, +ev.target.value || 1));
+    saveQuranPrefs(); render();
+  }
+});
 document.addEventListener('keydown', ev => { if (ev.key === 'Escape') closeSheet(); });
 
 function act(a, el) {
@@ -22401,11 +22493,11 @@ function act(a, el) {
     case 'tab': closeSheet(); V = { name: el.dataset.v }; L = null; render(); window.scrollTo(0, 0); break;
     case 'qopen':
       if (V.quranAudio) { V.quranAudio.pause(); V.quranAudio = null; }
-      V.quranSurah = +el.dataset.n; V.quranData = null; V.quranPage = null; V.quranPageData = null; V.quranStatus = ''; V.quranSelectedAyah = null;
+      V.quranHifz = false; V.quranSurah = +el.dataset.n; V.quranData = null; V.quranPage = null; V.quranPageData = null; V.quranStatus = ''; V.quranSelectedAyah = null;
       loadSurah(V.quranSurah); render(); window.scrollTo(0, 0); break;
     case 'qback':
       if (V.quranAudio) { V.quranAudio.pause(); V.quranAudio = null; }
-      V.quranSurah = null; V.quranData = null; V.quranPage = null; V.quranPageData = null; V.quranStatus = ''; V.quranSelectedAyah = null; render(); window.scrollTo(0, 0); break;
+      V.quranHifz = false; V.quranSurah = null; V.quranData = null; V.quranPage = null; V.quranPageData = null; V.quranStatus = ''; V.quranSelectedAyah = null; render(); window.scrollTo(0, 0); break;
     case 'qverse':
       if (V.quranAudio && V.quranAudioAyah !== +el.dataset.n) { V.quranAudio.pause(); V.quranAudio = null; V.quranAudioAyah = null; }
       V.quranSelectedAyah = +el.dataset.n; render(); break;
@@ -22413,15 +22505,34 @@ function act(a, el) {
       const input = $('#qpage-input'), pageNo = input ? +input.value : 0;
       if (pageNo < 1 || pageNo > 604) break;
       if (V.quranAudio) { V.quranAudio.pause(); V.quranAudio = null; V.quranAudioAyah = null; }
-      V.quranSurah = null; V.quranData = null; V.quranSelectedAyah = null;
+      V.quranHifz = false; V.quranSurah = null; V.quranData = null; V.quranSelectedAyah = null;
       loadQuranPage(pageNo); render(); window.scrollTo(0, 0); break;
     }
     case 'qpage': {
       const pageNo = +el.dataset.n;
       if (pageNo < 1 || pageNo > 604) break;
       if (V.quranAudio) { V.quranAudio.pause(); V.quranAudio = null; V.quranAudioAyah = null; }
-      V.quranSurah = null; V.quranData = null; V.quranSelectedAyah = null;
+      V.quranHifz = false; V.quranSurah = null; V.quranData = null; V.quranSelectedAyah = null;
       loadQuranPage(pageNo); render(); window.scrollTo(0, 0); break;
+    }
+    case 'qhifz': openQuranHifz(+el.dataset.n, +el.dataset.start); break;
+    case 'qhifzback': {
+      V.quranHifz = false;
+      if (V.quranHifzReturnPage) loadQuranPage(V.quranHifzReturnPage);
+      render(); window.scrollTo(0, 0); break;
+    }
+    case 'qhifzretry': loadSurah(V.quranSurah); render(); break;
+    case 'qhifzhide': V.quranHidden = !V.quranHidden; saveQuranPrefs(); render(); break;
+    case 'qhifzrep': {
+      const key = `${V.quranSurah}:${V.quranStart}-${V.quranEnd}`;
+      S.quranProgress = S.quranProgress || {};
+      S.quranProgress[key] = (S.quranProgress[key] || 0) + 1;
+      save(); render(); break;
+    }
+    case 'qhifzreset': {
+      const key = `${V.quranSurah}:${V.quranStart}-${V.quranEnd}`;
+      if (S.quranProgress) delete S.quranProgress[key];
+      save(); render(); break;
     }
     case 'qplay': {
       const ayahNo = +el.dataset.n;
