@@ -21461,9 +21461,52 @@ function prayerHTML() {
 
 /* ---------- Kur'an-ı Kerim ---------- */
 const QURAN_API = 'https://api.alquran.cloud/v1';
+let QURAN_LOCAL_DATA = null;
+let QURAN_LOCAL_PROMISE = null;
+async function loadLocalQuran() {
+  if (QURAN_LOCAL_DATA) return QURAN_LOCAL_DATA;
+  if (!QURAN_LOCAL_PROMISE) {
+    QURAN_LOCAL_PROMISE = (async () => {
+      const res = await fetch('quran-data.json');
+      if (!res.ok) throw new Error('Local Quran data unavailable');
+      const data = await res.json();
+      if (!data || !Array.isArray(data.surahs) || data.surahs.length !== 114 ||
+          data.surahs.reduce((n, s) => n + (Array.isArray(s.verses) ? s.verses.length : 0), 0) !== 6236) {
+        throw new Error('Local Quran data is invalid');
+      }
+      QURAN_LOCAL_DATA = data;
+      return data;
+    })();
+  }
+  try { return await QURAN_LOCAL_PROMISE; }
+  catch (e) { QURAN_LOCAL_PROMISE = null; throw e; }
+}
+function localSurahList(data) {
+  return data.surahs.map(s => ({
+    number: s.number, name: s.nameAr, englishName: s.name,
+    englishNameTranslation: s.name, numberOfAyahs: s.count
+  }));
+}
+function localSurahEdition(surah) {
+  let firstAyah = 1;
+  for (let i = 0; i < surah.number - 1; i++) firstAyah += QURAN_LOCAL_DATA.surahs[i].count;
+  return [{
+    edition: { identifier: 'quran-uthmani' },
+    ayahs: surah.verses.map((text, i) => ({ number: firstAyah + i, numberInSurah: i + 1, text }))
+  }];
+}
 async function loadSurahs(force) {
   if (!force && V.quranSurahs) return;
   V.quranStatus = 'loading';
+  try {
+    if (!force) {
+      const local = await loadLocalQuran();
+      V.quranSurahs = localSurahList(local);
+      V.quranStatus = '';
+      if (V.name === 'quran') render();
+      return;
+    }
+  } catch (e) {}
   try {
     if (!force) {
       const cached = JSON.parse(localStorage.getItem('dilbaz.quran.surahs') || 'null');
@@ -21485,25 +21528,51 @@ async function loadSurah(number) {
   V.quranSurah = number;
   V.quranStatus = 'loading';
   V.quranData = null;
+  V.quranLocal = false;
   const cacheKey = 'dilbaz.quran.surah.' + number;
   try {
     const cached = JSON.parse(localStorage.getItem(cacheKey) || 'null');
-    if (cached) { V.quranData = cached; V.quranStatus = ''; }
+    if (cached && cached.length >= 2 && cached[0].ayahs) { V.quranData = cached; V.quranStatus = ''; }
   } catch (e) {}
   if (!V.quranData) {
+    try {
+      const local = await loadLocalQuran();
+      if (V.quranSurah !== number) return;
+      V.quranData = localSurahEdition(local.surahs[number - 1]);
+      V.quranLocal = true;
+      V.quranStatus = '';
+      V.quranPage = null;
+      V.quranPageData = null;
+      if (V.name === 'quran') render();
+    } catch (e) {}
+  }
+  if (V.quranSurah !== number) return;
+  if (!V.quranData) {
+    V.quranStatus = 'error';
+    if (V.name === 'quran') render();
+    return;
+  }
+  if (V.quranLocal) {
+    if (!navigator.onLine) return;
     try {
       const res = await fetch(QURAN_API + '/surah/' + number + '/editions/quran-uthmani,tr.diyanet');
       if (!res.ok) throw new Error('Surah API');
       const json = await res.json();
-      if (!json.data || json.data.length < 2) throw new Error('Surah data');
+      if (!json.data || json.data.length < 2 || V.quranSurah !== number) return;
       V.quranData = json.data;
+      V.quranLocal = false;
       V.quranStatus = '';
       try { localStorage.setItem(cacheKey, JSON.stringify(json.data)); } catch (e) {}
-    } catch (e) {
-      V.quranStatus = 'error';
-    }
+      const firstArabic = V.quranData.find(x => x.edition && x.edition.identifier === 'quran-uthmani');
+      const firstAyah = firstArabic && firstArabic.ayahs && firstArabic.ayahs[0];
+      if (!firstAyah || !firstAyah.page) return;
+      V.quranPage = Number(firstAyah.page);
+      V.quranPageData = null;
+      if (V.quranHifz) { if (V.name === 'quran') render(); return; }
+      await loadQuranPage(V.quranPage);
+    } catch (e) {}
+    return;
   }
-  if (V.quranSurah !== number) return;
   const firstArabic = V.quranData && V.quranData.find(x => x.edition && x.edition.identifier === 'quran-uthmani');
   const firstAyah = firstArabic && firstArabic.ayahs && firstArabic.ayahs[0];
   if (!firstAyah || !firstAyah.page) { V.quranStatus = 'error'; if (V.name === 'quran') render(); return; }
@@ -21542,11 +21611,23 @@ async function loadQuranPage(pageNo) {
     V.quranStatus = '';
     try { localStorage.setItem(cacheKey, JSON.stringify(json.data)); } catch (e) {}
   } catch (e) {
-    if (V.quranPage === page) V.quranStatus = 'error';
+    if (V.quranPage === page) {
+      V.quranStatus = 'error';
+      if (V.quranSurah) {
+        try {
+          const local = await loadLocalQuran();
+          V.quranData = localSurahEdition(local.surahs[V.quranSurah - 1]);
+          V.quranLocal = true;
+          V.quranPage = null;
+          V.quranPageData = null;
+          V.quranStatus = '';
+        } catch (localError) {}
+      }
+    }
   } finally {
     if (V.quranLoadingPage === page) V.quranLoadingPage = null;
   }
-  if (V.name === 'quran' && V.quranPage === page) render();
+  if (V.name === 'quran' && (V.quranPage === page || V.quranLocal)) render();
 }
 function filteredSurahs() {
   const all = V.quranSurahs || [];
@@ -21556,6 +21637,7 @@ function filteredSurahs() {
 }
 function quranHTML() {
   if (V.quranHifz) return quranHifzHTML();
+  if (V.quranLocal && V.quranData) return quranLocalSurahHTML();
   if (V.quranPage) return quranPageHTML(V.quranPage);
   if (V.quranSurah) return `<main class="page"><p class="quran-status">${V.quranStatus === 'error' ? 'Sure sayfası yüklenemedi. İnternet bağlantısını kontrol edin.' : 'Mushaf sayfası açılıyor...'}</p></main>`;
   loadSurahs(false);
@@ -21566,6 +21648,15 @@ function quranHTML() {
   else if (V.quranSurahs) body = list.length ? `<div class="surah-grid">${cards}</div>` : '<p class="quran-status">Eşleşen sure bulunamadı.</p>';
   return `<main class="page"><h1>Kur’an-ı Kerim</h1><p class="lead">Medine Mushafı’nın 604 sayfalık sıralamasıyla oku. Ayete dokununca meali görünür.</p>
   <label class="quran-search">${ICON.search}<input id="qsearch" type="search" value="${esc(V.quranQuery || '')}" placeholder="Sure ara" autocomplete="off"></label>${body}</main>`;
+}
+function quranLocalSurahHTML() {
+  const surah = (V.quranSurahs || []).find(s => s.number === V.quranSurah);
+  const arabic = V.quranData[0], ayahs = arabic.ayahs || [];
+  const verses = ayahs.map(a => `<span class="mushaf-ayah">${esc(a.text)} <span class="mushaf-marker">${a.numberInSurah}</span></span>`).join(' ');
+  return `<main class="page"><div class="quran-head"><button class="ibtn" data-act="qback" aria-label="Sure listesine dön">${ICON.x}</button><h1>${esc(surah ? surah.englishName : 'Kur’an-ı Kerim')}</h1><button class="btn ghost" data-act="qhifz" data-n="${V.quranSurah}" data-start="1">Ezber tekrarı</button></div>
+  <p class="quran-meta">Çevrimdışı sure metni · ${ayahs.length} ayet</p>
+  <section class="mushaf"><div class="mushaf-text">${verses}</div></section>
+  <p class="note">Meal ve sesli dinleme için internet bağlantısı gerekir. Metin verisi: Quran JSON.</p></main>`;
 }
 function quranSurahForAyah(ayah) {
   if (ayah.surah) return ayah.surah;
@@ -21634,7 +21725,7 @@ function quranHifzHTML() {
     <button class="btn ghost" data-act="qhifzreset">Bu aralığın sayacını sıfırla</button>
   </section>
   <div class="quran-ayahs" aria-label="${esc(surah ? surah.name : '')} suresi ${V.quranStart} ile ${V.quranEnd} arası ayetler">${verses}</div>
-  <p class="note">Tekrar sayısı bu cihazda saklanır. Daha önce açtığın sureler internet bağlantısı olmadan da kullanılabilir.</p></main>`;
+  <p class="note">Tekrar sayısı bu cihazda saklanır. Ayet metni çevrimdışı kullanılabilir; meal ve ses için internet gerekir.</p></main>`;
 }
 function quranPageHTML(pageNo) {
   if (!V.quranPageData) {
@@ -22473,7 +22564,7 @@ document.addEventListener('change', ev => {
   else if (action === 'qhifzsurah') {
     const number = +ev.target.value, surah = (V.quranSurahs || []).find(s => s.number === number);
     if (!surah) return;
-    V.quranSurah = number; V.quranStart = 1; V.quranEnd = Math.min(7, surah.numberOfAyahs); V.quranData = null;
+    V.quranSurah = number; V.quranStart = 1; V.quranEnd = Math.min(7, surah.numberOfAyahs); V.quranData = null; V.quranLocal = false;
     saveQuranPrefs(); loadSurah(number); render();
   } else if (action === 'qhifzrange' && V.quranData) {
     const arabic = V.quranData.find(x => x.edition && x.edition.identifier === 'quran-uthmani') || V.quranData[0];
@@ -22493,11 +22584,11 @@ function act(a, el) {
     case 'tab': closeSheet(); V = { name: el.dataset.v }; L = null; render(); window.scrollTo(0, 0); break;
     case 'qopen':
       if (V.quranAudio) { V.quranAudio.pause(); V.quranAudio = null; }
-      V.quranHifz = false; V.quranSurah = +el.dataset.n; V.quranData = null; V.quranPage = null; V.quranPageData = null; V.quranStatus = ''; V.quranSelectedAyah = null;
+      V.quranHifz = false; V.quranLocal = false; V.quranSurah = +el.dataset.n; V.quranData = null; V.quranPage = null; V.quranPageData = null; V.quranStatus = ''; V.quranSelectedAyah = null;
       loadSurah(V.quranSurah); render(); window.scrollTo(0, 0); break;
     case 'qback':
       if (V.quranAudio) { V.quranAudio.pause(); V.quranAudio = null; }
-      V.quranHifz = false; V.quranSurah = null; V.quranData = null; V.quranPage = null; V.quranPageData = null; V.quranStatus = ''; V.quranSelectedAyah = null; render(); window.scrollTo(0, 0); break;
+      V.quranHifz = false; V.quranLocal = false; V.quranSurah = null; V.quranData = null; V.quranPage = null; V.quranPageData = null; V.quranStatus = ''; V.quranSelectedAyah = null; render(); window.scrollTo(0, 0); break;
     case 'qverse':
       if (V.quranAudio && V.quranAudioAyah !== +el.dataset.n) { V.quranAudio.pause(); V.quranAudio = null; V.quranAudioAyah = null; }
       V.quranSelectedAyah = +el.dataset.n; render(); break;
@@ -22505,14 +22596,14 @@ function act(a, el) {
       const input = $('#qpage-input'), pageNo = input ? +input.value : 0;
       if (pageNo < 1 || pageNo > 604) break;
       if (V.quranAudio) { V.quranAudio.pause(); V.quranAudio = null; V.quranAudioAyah = null; }
-      V.quranHifz = false; V.quranSurah = null; V.quranData = null; V.quranSelectedAyah = null;
+      V.quranHifz = false; V.quranLocal = false; V.quranSurah = null; V.quranData = null; V.quranSelectedAyah = null;
       loadQuranPage(pageNo); render(); window.scrollTo(0, 0); break;
     }
     case 'qpage': {
       const pageNo = +el.dataset.n;
       if (pageNo < 1 || pageNo > 604) break;
       if (V.quranAudio) { V.quranAudio.pause(); V.quranAudio = null; V.quranAudioAyah = null; }
-      V.quranHifz = false; V.quranSurah = null; V.quranData = null; V.quranSelectedAyah = null;
+      V.quranHifz = false; V.quranLocal = false; V.quranSurah = null; V.quranData = null; V.quranSelectedAyah = null;
       loadQuranPage(pageNo); render(); window.scrollTo(0, 0); break;
     }
     case 'qhifz': openQuranHifz(+el.dataset.n, +el.dataset.start); break;
