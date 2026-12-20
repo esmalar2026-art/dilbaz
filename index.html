@@ -430,31 +430,19 @@ html[data-theme="dark"] .dom-body{--acct:color-mix(in srgb,var(--c) 45%,#fff)}
 .quran-home>svg{width:32px;height:32px;flex:none;color:var(--accent)}
 .quran-home span{display:block;color:var(--ink2);font-size:13px}
 .quran-home b{font-size:16px}
-.quran-book{perspective:1200px;margin-top:8px}
-.quran-paper{min-height:52vh;background:linear-gradient(90deg,rgba(112,82,38,.08),transparent 8%,transparent 94%,rgba(112,82,38,.07)),#fffaf0;border:1px solid #dfd1b3;border-radius:8px 18px 18px 8px;padding:clamp(18px,5vw,30px);box-shadow:inset 9px 0 14px rgba(80,54,24,.08),0 8px 22px rgba(15,27,61,.13);transform-origin:left center}
-html[data-theme="dark"] .quran-paper{background:#242237;border-color:#514b62}
-@media(prefers-color-scheme:dark){html:not([data-theme="light"]) .quran-paper{background:#242237;border-color:#514b62}}
-.quran-paper.forward{animation:qpageforward .36s ease-out}
-.quran-paper.back{animation:qpageback .36s ease-out}
-@keyframes qpageforward{from{transform:rotateY(-7deg);opacity:.65}to{transform:rotateY(0);opacity:1}}
-@keyframes qpageback{from{transform:rotateY(7deg);opacity:.65}to{transform:rotateY(0);opacity:1}}
-.quran-paper-head{display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid #d8c9a8;padding-bottom:10px;margin-bottom:14px;color:#756447;font:700 12px var(--fb)}
-.quran-paper-head strong{font:700 16px var(--ar);color:#40351f}
-html[data-theme="dark"] .quran-paper-head,html[data-theme="dark"] .quran-paper-head strong{color:#d9cba9}
-@media(prefers-color-scheme:dark){html:not([data-theme="light"]) .quran-paper-head,html:not([data-theme="light"]) .quran-paper-head strong{color:#d9cba9}}
-.quran-page-text{text-align:justify;direction:rtl;line-height:2.35}
-.q-ayah{display:inline;padding:0;border:0;background:transparent;color:#282319;text-align:inherit;vertical-align:baseline;font:400 clamp(23px,6vw,30px)/2.35 var(--ar);border-radius:6px}
-.q-ayah[aria-pressed="true"]{background:rgba(195,153,66,.22);color:#17120b}
-html[data-theme="dark"] .q-ayah,html[data-theme="dark"] .q-ayah[aria-pressed="true"]{color:#f5ecd8}
-@media(prefers-color-scheme:dark){html:not([data-theme="light"]) .q-ayah,html:not([data-theme="light"]) .q-ayah[aria-pressed="true"]{color:#f5ecd8}}
-.q-marker{display:inline-grid;place-items:center;width:25px;height:25px;margin:0 3px;border:1px solid #9a8151;border-radius:50%;font:600 12px var(--fb);vertical-align:middle}
-.quran-meal{margin-top:14px;padding:12px;border-radius:12px;background:rgba(195,153,66,.12);color:var(--ink)}
-.quran-meal p{margin:4px 0 10px}
-.quran-meal-head{display:flex;align-items:center;justify-content:space-between;color:var(--ink2);font-size:12px}
-.quran-meal .btn{padding:8px 12px}
-.quran-page-nav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px}
-.quran-page-nav .btn{padding:9px 12px}
-.quran-page-count{color:var(--ink2);font-size:12px;text-align:center}
+.quran-page{margin-top:8px;background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.quran-page-header{text-align:center;padding:12px 10px 8px;border-bottom:1px solid var(--line);color:var(--ink2);font:700 13px var(--fb)}
+.quran-page-header strong{display:block;font:700 20px var(--ar);color:var(--ink);margin-top:2px}
+.quran-ayah{padding:13px 16px;border-bottom:1px solid var(--line)}
+.quran-ayah:last-child{border-bottom:0}
+.quran-ayah[aria-pressed="true"]{background:color-mix(in srgb,var(--accent) 8%,var(--card))}
+.quran-ayah-button{width:100%;appearance:none;border:0;background:transparent;color:var(--ink);padding:0;text-align:right;font:400 clamp(24px,6vw,31px)/2.05 var(--ar);direction:rtl}
+.quran-ayah-button:active{opacity:.75}
+.q-marker{display:inline-grid;place-items:center;width:27px;height:27px;margin:0 4px;border:1.5px solid var(--accent);border-radius:50%;font:700 12px var(--fb);vertical-align:middle;direction:ltr}
+.quran-meal{margin-top:10px;padding:11px 12px;border-right:3px solid var(--accent);border-radius:10px;background:color-mix(in srgb,var(--accent) 7%,var(--card));direction:ltr;text-align:left}
+.quran-meal-head{display:flex;align-items:center;justify-content:space-between;gap:8px;color:var(--ink2);font-size:12px}
+.quran-meal p{margin:5px 0 9px;color:var(--ink);font-size:15px;line-height:1.55}
+.quran-meal .btn{padding:7px 10px}
 .quran-status{text-align:center;color:var(--ink2);padding:18px}
 .tabs nav{grid-template-columns:repeat(10,1fr)!important}
 .tab{font-size:9px}
@@ -21503,28 +21491,19 @@ function quranSurahHTML(number) {
   const ayahs = (arabic && arabic.ayahs) || [];
   const trAyahs = (turkish && turkish.ayahs) || [];
   const meta = V.quranSurahs && V.quranSurahs.find(s => s.number === number);
-  const pages = [];
-  ayahs.forEach((ayah, i) => {
-    const pageNo = Number(ayah.page) || Math.floor(i / 10) + 1;
-    let page = pages[pages.length - 1];
-    if (!page || page.number !== pageNo) { page = { number: pageNo, ayahs: [] }; pages.push(page); }
-    page.ayahs.push({ arabic: ayah, translation: trAyahs[i] || null });
-  });
-  if (!pages.length) return `<main class="page"><p class="quran-status">Bu surede gösterilecek ayet bulunamadı.</p></main>`;
-  V.quranPages = pages.map(x => x.number);
-  const pageIndex = Math.max(0, Math.min(Number(V.quranPageIndex) || 0, pages.length - 1));
-  V.quranPageIndex = pageIndex;
-  const page = pages[pageIndex];
-  const selected = page.ayahs.find(x => x.arabic.number === V.quranSelectedAyah);
-  const verses = page.ayahs.map(x => `<button class="q-ayah" data-act="qverse" data-n="${x.arabic.number}" aria-pressed="${V.quranSelectedAyah === x.arabic.number}">${esc(x.arabic.text)} <span class="q-marker">${x.arabic.numberInSurah}</span></button>`).join(' ');
-  const meal = selected ? `<section class="quran-meal" aria-live="polite"><div class="quran-meal-head"><b>${esc(meta ? meta.englishName : 'Sure')} · Ayet ${selected.arabic.numberInSurah}</b></div><p>${esc(selected.translation ? selected.translation.text : 'Bu ayet için meal bulunamadı.')}</p><button class="btn ghost" data-act="qplay" data-global="${String(selected.arabic.number).padStart(3, '0')}" data-n="${selected.arabic.number}">${V.quranAudioAyah === selected.arabic.number ? 'Durdur' : 'Ayet sesini dinle'}</button></section>` : '';
-  const pageLabel = `Sayfa ${page.number} · ${pageIndex + 1}/${pages.length}`;
+  if (!ayahs.length) return `<main class="page"><p class="quran-status">Bu surede gösterilecek ayet bulunamadı.</p></main>`;
+  const selected = ayahs.find(a => a.number === V.quranSelectedAyah);
+  const selectedIndex = selected ? ayahs.findIndex(a => a.number === V.quranSelectedAyah) : -1;
+  const selectedTr = selectedIndex >= 0 && trAyahs[selectedIndex] ? trAyahs[selectedIndex].text : '';
+  const verses = ayahs.map((a, i) => {
+    const active = V.quranSelectedAyah === a.number;
+    const meal = active ? `<section class="quran-meal" aria-live="polite"><div class="quran-meal-head"><b>Ayet ${a.numberInSurah}</b></div><p>${esc(selectedTr || 'Bu ayet için meal bulunamadı.')}</p><button class="btn ghost" data-act="qplay" data-global="${String(a.number).padStart(3, '0')}" data-n="${a.number}">${V.quranAudioAyah === a.number ? 'Durdur' : 'Ayet sesini dinle'}</button></section>` : '';
+    return `<article class="quran-ayah" aria-pressed="${active}"><button class="quran-ayah-button" data-act="qverse" data-n="${a.number}" aria-label="${a.numberInSurah}. ayeti seç">${esc(a.text)} <span class="q-marker">${a.numberInSurah}</span></button>${meal}</article>`;
+  }).join('');
   const title = meta ? `${meta.englishName} · ${meta.name}` : 'Sure';
   return `<main class="page"><div class="quran-head"><button class="ibtn" data-act="qback" aria-label="Surelere dön">${ICON.x}</button><h1>${esc(title)}</h1></div>
   <p class="quran-meta">${esc(meta ? meta.numberOfAyahs + ' ayet' : '')} · Meali görmek için ayete dokunun</p>
-  <div class="quran-book"><section class="quran-paper ${V.quranTurn || ''}"><header class="quran-paper-head"><span>${esc(meta ? meta.englishName : 'Kur’an-ı Kerim')}</span><strong>${esc(meta ? meta.name : '')}</strong><span>${esc(pageLabel)}</span></header><div class="quran-page-text">${verses}</div>${meal}</section></div>
-  <nav class="quran-page-nav" aria-label="Kur’an sayfaları"><button class="btn ghost" data-act="qpage" data-dir="-1" ${pageIndex === 0 ? 'disabled' : ''}>‹ Önceki</button><span class="quran-page-count">${esc(pageLabel)}</span><button class="btn ghost" data-act="qpage" data-dir="1" ${pageIndex === pages.length - 1 ? 'disabled' : ''}>Sonraki ›</button></nav>
-  </main>`;
+  <section class="quran-page"><header class="quran-page-header">${esc(meta ? meta.englishName : 'Kur’an-ı Kerim')}<strong>${esc(meta ? meta.name : '')}</strong></header>${verses}</section></main>`;
 }
 
 /* ---------- profil ---------- */
@@ -22339,16 +22318,6 @@ function act(a, el) {
     case 'qverse':
       if (V.quranAudio && V.quranAudioAyah !== +el.dataset.n) { V.quranAudio.pause(); V.quranAudio = null; V.quranAudioAyah = null; }
       V.quranSelectedAyah = +el.dataset.n; render(); break;
-    case 'qpage': {
-      const direction = +el.dataset.dir, next = (V.quranPageIndex || 0) + direction;
-      if (next < 0 || !V.quranPages || next >= V.quranPages.length) break;
-      if (V.quranAudio) { V.quranAudio.pause(); V.quranAudio = null; V.quranAudioAyah = null; }
-      V.quranPageIndex = next; V.quranSelectedAyah = null; V.quranTurn = direction > 0 ? 'forward' : 'back';
-      render(); window.scrollTo(0, 0);
-      const state = V;
-      setTimeout(() => { if (V === state) { V.quranTurn = ''; const paper = $('.quran-paper'); if (paper) paper.classList.remove('forward', 'back'); } }, 400);
-      break;
-    }
     case 'qplay': {
       const ayahNo = +el.dataset.n;
       if (V.quranAudio && V.quranAudioAyah === ayahNo) {
