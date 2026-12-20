@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0f1f3d">
+  <title>Dilbaz</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <style>
+    :root{--navy:#0f1f3d;--gold:#f2b84b;--paper:#eef1f7;--card:#fff;--ink:#17213d;--muted:#66708a;--line:#dde2ec}
+    *{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:linear-gradient(150deg,#071538 0 115px,var(--paper) 115px)}
+    header{max-width:760px;margin:auto;padding:22px 18px 10px;color:#fff;display:flex;justify-content:space-between;align-items:center}.brand{display:flex;align-items:center;gap:10px;font-size:24px;font-weight:800}.logo{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;background:var(--gold);color:var(--navy);font-size:28px;font-weight:900}.xp{background:#ffffff1c;border:1px solid #ffffff35;border-radius:99px;padding:7px 12px;font-weight:800}
+    main{max-width:760px;margin:0 auto;padding:26px 18px 60px}.hero{background:linear-gradient(135deg,var(--navy),#16418f);color:#fff;border-radius:24px;padding:24px;box-shadow:0 14px 28px #0f1f3d20}.hero h1{margin:4px 0 8px;font-size:30px}.hero p{margin:0;color:#dfe7ff}
+    .langs{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:18px 0}.lang{border:1px solid var(--line);border-radius:18px;background:var(--card);padding:14px 6px;text-align:center;font-weight:800;cursor:pointer}.lang.active{border:2px solid #315dd5;background:#edf2ff}.letter{display:block;font-size:28px;margin-bottom:4px}
+    h2{margin:24px 0 10px}.unit{border:1px solid var(--line);background:var(--card);border-radius:18px;padding:16px;margin-bottom:12px}.unit-head{display:flex;justify-content:space-between;align-items:center;gap:12px}.badge{background:#edf2ff;color:#315dd5;border-radius:99px;padding:5px 10px;font-size:12px;font-weight:800}.words{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.word{border:0;border-radius:12px;background:#f5f6fa;padding:10px 12px;font-weight:800;cursor:pointer}.word small{display:block;color:var(--muted);font-weight:600;margin-top:2px}
+    .card{border:1px solid var(--line);background:var(--card);border-radius:20px;padding:20px;margin-top:14px}.card h3{margin-top:0}.primary{border:0;border-radius:12px;background:#315dd5;color:#fff;padding:12px 18px;font-weight:800;cursor:pointer}.answer{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.option{border:1px solid var(--line);border-radius:12px;background:#fff;padding:10px 12px;cursor:pointer}.option.correct{border-color:#17803f;background:#dff4e6}.option.wrong{border-color:#b4204f;background:#fde4ee}
+    .sheet{position:fixed;z-index:20;left:50%;bottom:18px;transform:translateX(-50%);width:min(680px,calc(100% - 24px));background:#fff;border:1px solid var(--line);border-radius:20px;padding:18px;box-shadow:0 12px 40px #0f1f3d30}.sheet[hidden]{display:none}.sheet-head{display:flex;justify-content:space-between}.sheet h3{margin:4px 0}.close{border:0;background:#eef1f7;border-radius:9px;width:34px;height:34px;cursor:pointer}.example{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line);color:var(--muted)}
+    nav{position:fixed;z-index:10;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:center}nav div{max-width:760px;width:100%;display:grid;grid-template-columns:repeat(4,1fr)}nav button{border:0;background:#fff;padding:10px 4px 8px;color:var(--muted);font-weight:800}nav button.active{color:#315dd5}
+    @media(max-width:520px){body{background:linear-gradient(150deg,#071538 0 105px,var(--paper) 105px)}.langs{grid-template-columns:repeat(2,1fr)}.hero h1{font-size:26px}}
+  </style>
+</head>
+<body>
+  <header><div class="brand"><span class="logo">D</span> Dilbaz</div><span class="xp" id="xp">0 XP</span></header>
+  <main>
+    <section class="hero"><h1>Her gün bir dil adımı</h1><p>Kelime, hikaye ve kısa testlerle öğrenmeye devam et.</p></section>
+    <div class="langs" id="langs"></div>
+    <div id="content"></div>
+  </main>
+  <nav><div><button class="active" data-nav="learn">Öğren</button><button data-nav="practice">Pratik</button><button data-nav="review">Tekrar</button><button data-nav="profile">Profil</button></div></nav>
+  <aside class="sheet" id="sheet" hidden><div class="sheet-head"><div><h3 id="sheetWord"></h3><strong id="sheetTr"></strong></div><button class="close" id="closeSheet">×</button></div><div class="example" id="sheetExample"></div></aside>
+  <script>
+    const languages={
+      en:{name:'İngilizce',letter:'EN',words:[['hello','merhaba','Hello, how are you?','Merhaba, nasılsın?'],['friend','arkadaş','She is my friend.','O benim arkadaşım.'],['happy','mutlu','I am happy today.','Bugün mutluyum.'],['house','ev','My house is small.','Evim küçük.'],['book','kitap','This is a new book.','Bu yeni bir kitap.'],['learn','öğrenmek','I learn English.','İngilizce öğreniyorum.']]},
+      zh:{name:'Çince',letter:'中',words:[['你好','merhaba','你好，我叫阿丽','Merhaba, adım Ali'],['朋友','arkadaş','他是我的朋友','O benim arkadaşım'],['吃','yemek yemek','我们一起吃饭','Birlikte yemek yiyelim'],['房子','ev','这个房子很大','Bu ev çok büyük'],['喜欢','sevmek','我喜欢学习','Öğrenmeyi severim'],['一起','birlikte','我们一起去','Birlikte gidiyoruz']]},
+      es:{name:'İspanyolca',letter:'ES',words:[['hola','merhaba','Hola, ¿cómo estás?','Merhaba, nasılsın?'],['amigo','arkadaş','Pedro es mi amigo','Pedro benim arkadaşım'],['feliz','mutlu','Hoy estoy feliz','Bugün mutluyum'],['casa','ev','Mi casa es pequeña','Evim küçük'],['comer','yemek yemek','Quiero comer pan','Ekmek yemek istiyorum'],['vivir','yaşamak','Quiero vivir aquí','Burada yaşamak istiyorum']]},
+      ar:{name:'Arapça',letter:'ع',words:[['مرحبا','merhaba','مرحبا، اسمي علي','Merhaba, adım Ali'],['صديق','arkadaş','هو صديقي','O benim arkadaşım'],['سعيد','mutlu','أنا سعيد','Ben mutluyum'],['بيت','ev','بيتي صغير','Evim küçük'],['أكل','yemek yemek','أكل علي الخبز','Ali ekmek yedi'],['معا','birlikte','نذهب معا','Birlikte gidiyoruz']]}
+    };
+    let lang=localStorage.getItem('dilbaz-lang')||'en',xp=+(localStorage.getItem('dilbaz-xp')||0);
+    function render(){
+      document.documentElement.dataset.lang=lang;
+      document.getElementById('xp').textContent=xp+' XP';
+      document.getElementById('langs').innerHTML=Object.entries(languages).map(([key,v])=>`<button class="lang ${key===lang?'active':''}" data-lang="${key}"><span class="letter">${v.letter}</span>${v.name}</button>`).join('');
+      const unit=languages[lang];
+      document.getElementById('content').innerHTML=`<h2>A0 · İlk adımlar</h2><section class="unit"><div class="unit-head"><div><span class="badge">0-0 · A0</span><h3 style="margin:8px 0 0">Temel kelimeler</h3></div><strong>6 kelime</strong></div><div class="words">${unit.words.map((w,i)=>`<button class="word" data-word="${i}">${w[0]}<small>${w[1]}</small></button>`).join('')}</div></section><section class="card"><h3>Kısa test</h3><p id="quizText"></p><div class="answer" id="quizOptions"></div></section>`;
+      quiz();
+    }
+    function quiz(){
+      const words=languages[lang].words,correct=words[Math.floor(Math.random()*words.length)],others=words.filter(w=>w!==correct).sort(()=>Math.random()-.5).slice(0,3),opts=[correct,...others].sort(()=>Math.random()-.5);
+      document.getElementById('quizText').textContent=`“${correct[0]}” ne demek?`;
+      document.getElementById('quizOptions').innerHTML=opts.map(w=>`<button class="option" data-answer="${w[1]}" data-correct="${correct[1]}">${w[1]}</button>`).join('');
+    }
+    document.addEventListener('click',(e)=>{
+      const langButton=e.target.closest('[data-lang]');if(langButton){lang=langButton.dataset.lang;localStorage.setItem('dilbaz-lang',lang);render();return}
+      const wordButton=e.target.closest('[data-word]');if(wordButton){const w=languages[lang].words[+wordButton.dataset.word];document.getElementById('sheetWord').textContent=w[0];document.getElementById('sheetTr').textContent=w[1];document.getElementById('sheetExample').textContent=w[2]+ ' — '+w[3];document.getElementById('sheet').hidden=false;return}
+      if(e.target.id==='closeSheet'){document.getElementById('sheet').hidden=true}
+      const option=e.target.closest('[data-answer]');if(option){const correct=option.dataset.answer===option.dataset.correct;option.classList.add(correct?'correct':'wrong');if(correct){xp+=10;localStorage.setItem('dilbaz-xp',xp);document.getElementById('xp').textContent=xp+' XP'}setTimeout(quiz,500)}
+      const nav=e.target.closest('[data-nav]');if(nav){document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b===nav));if(nav.dataset.nav==='review')document.getElementById('content').innerHTML='<section class="card"><h2>Tekrar</h2><p>Bugün tekrar bekleyen kelime yok.</p></section>';else if(nav.dataset.nav==='practice')quiz();else if(nav.dataset.nav==='profile')document.getElementById('content').innerHTML='<section class="card"><h2>Profil</h2><p>Toplam puan: <strong>'+xp+' XP</strong></p></section>';else render()}
+    });
+    render();
+    if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
+  </script>
+</body>
+</html>
