@@ -21849,11 +21849,7 @@ function installHTML() {
     : DEFI ? '<button class="btn" data-act="install">Ana ekrana ekle</button>'
     : ios ? '<ol><li>Safari’de alttaki <b>Paylaş</b> düğmesine dokun.</li><li><b>Ana Ekrana Ekle</b> seçeneğini seç.</li></ol>'
     : '<ol><li>Tarayıcı menüsünü (⋮) aç.</li><li><b>Uygulamayı yükle</b> ya da <b>Ana ekrana ekle</b> seçeneğini seç.</li></ol>';
-  return `<section class="card ins"><h2>Telefona indir</h2><p class="note">Dilbaz internet olmadan da çalışır. İlerlemen bu cihazda saklanır.</p>${how}<button class="btn ghost" data-act="dlapp">HTML dosyasını indir (çevrimdışı kopya)</button></section>`;
-}
-function dlApp() {
-  const save = txt => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type: 'text/html' })); a.download = 'Dilbaz.html'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); };
-  fetch(location.href.split('#')[0]).then(r => r.text()).then(save).catch(() => save('<!DOCTYPE html>\n' + document.documentElement.outerHTML));
+  return `<section class="card ins"><h2>Telefona indir</h2><p class="note">Dilbaz internet olmadan da çalışır. İlerlemen bu cihazda saklanır.</p>${how}</section>`;
 }
 
 /* ---------- oyunlar: hız turu, hafıza kartları, harf sırala ---------- */
@@ -22190,7 +22186,6 @@ function act(a, el) {
     case 'ui-theme': S.ui = Object.assign({ theme: 'auto', bg: 'dots' }, S.ui, { theme: el.dataset.v }); save(); render(); break;
     case 'ui-bg': S.ui = Object.assign({ theme: 'auto', bg: 'dots' }, S.ui, { bg: el.dataset.v }); save(); render(); break;
     case 'install': if (DEFI) { DEFI.prompt(); DEFI.userChoice.then(() => { DEFI = null; render(); }); } break;
-    case 'dlapp': dlApp(); break;
     default: extraAct(a, el);
   }
 }
